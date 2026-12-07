@@ -192,7 +192,6 @@ async function loadPlayers(){
  const button=document.getElementById('refreshButton');
  button.disabled=true;button.textContent='Carregando...';
  try{
-  await loadChampionImages();
   const response=await fetch('/api/players',{cache:'no-store'});
   if(!response.ok)throw new Error('Erro HTTP '+response.status);
   const players=sortPlayers(await response.json());
