@@ -1,51 +1,328 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PAÇOCASOLOBOOM — Ranked Race</title>
 <style>
 :root{--bg:#090b12;--panel:#111522;--panel2:#171d2d;--line:#252d40;--text:#f2f4fa;--muted:#8c96ad;--gold:#e6bd69;--cyan:#69d5d0;--red:#f17b83}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#202744 0%,var(--bg) 55%);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
-.wrap{max-width:1180px;margin:auto;padding:28px 22px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:34px}.brand{display:flex;align-items:center;gap:13px}.sigil{width:44px;height:44px;border:1px solid #806b42;border-radius:13px;display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:21px;background:linear-gradient(145deg,#282337,#121725)}.brand h1{font-size:16px;letter-spacing:.13em;margin:0}.brand small{color:var(--muted);letter-spacing:.19em;font-size:10px}.status{border:1px solid #34534f;background:#102421;color:#8de0c9;border-radius:999px;padding:7px 12px;font-size:11px;letter-spacing:.1em}
-.hero{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin-bottom:18px}.panel{background:linear-gradient(145deg,rgba(24,30,47,.96),rgba(15,19,31,.98));border:1px solid var(--line);border-radius:18px;padding:23px;box-shadow:0 14px 45px #0002}.eyebrow{color:var(--gold);font-size:10px;letter-spacing:.2em;font-weight:800}.hero h2{font-size:clamp(27px,5vw,48px);line-height:1.05;margin:12px 0 9px;letter-spacing:-.04em}.hero p{color:var(--muted);margin:0;max-width:550px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:24px}.stat{background:#0d1220;border:1px solid #222b3d;border-radius:12px;padding:12px}.stat b{display:block;font-size:20px}.stat span{font-size:10px;color:var(--muted);letter-spacing:.12em}.side{display:flex;flex-direction:column;justify-content:space-between}.side h3{margin:4px 0 0;font-size:17px}.side .note{color:var(--muted);font-size:12px;margin-top:7px}.tagrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.tag{font-size:11px;padding:6px 9px;border-radius:8px;background:#20283a;color:#cbd4e8;border:1px solid #2d3850}
-.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:30px 0 13px}.sectionhead h3{font-size:17px;margin:0}.sectionhead span{font-size:11px;color:var(--muted)}
-.board{overflow:hidden;padding:0}.boardhead,.player{display:grid;grid-template-columns:52px 1.7fr 1fr 1fr 1fr;align-items:center;gap:12px;padding:15px 20px}.boardhead{color:var(--muted);font-size:10px;letter-spacing:.13em;background:#0d1220;border-bottom:1px solid var(--line)}.player{border-bottom:1px solid #20283a}.player:last-child{border:0}.ranknum{font-weight:900;color:var(--gold);font-size:19px}.who{display:flex;align-items:center;gap:11px;min-width:0}.avatar{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#3a3452,#1c293a);display:grid;place-items:center;color:#d9c18d;font-weight:800}.who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.who small{color:var(--muted);font-size:11px}.tier{font-weight:750}.tier small{display:block;color:var(--muted);font-weight:400;font-size:11px}.lp{font-variant-numeric:tabular-nums}.muted{color:var(--muted)}
-.actions{display:flex;gap:9px;align-items:center}.btn{border:1px solid #48536b;background:#20283a;color:#eef2fb;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer}.btn.primary{background:linear-gradient(135deg,#e8c779,#b88d42);color:#17130b;border:0}.btn:hover{filter:brightness(1.1)}.lower{display:grid;grid-template-columns:1fr 1fr;gap:18px}.empty{padding:20px;border:1px dashed #38445b;border-radius:12px;color:var(--muted);font-size:13px}.formrow{display:flex;gap:8px;margin-top:14px}.formrow input{min-width:0;flex:1;background:#0b1020;border:1px solid #303a50;color:var(--text);padding:11px 12px;border-radius:10px;outline:none}.formrow input:focus{border-color:var(--gold)}.feeditem{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #222b3d;font-size:13px}.feeditem:last-child{border:0}.feeditem small{color:var(--muted)}footer{color:#66718a;font-size:11px;text-align:center;margin-top:28px}.disclaimer{margin-top:15px;padding:12px 14px;border-radius:10px;background:#171d2a;color:#aab4c9;font-size:11px;border:1px solid #283247}
-@media(max-width:760px){.wrap{padding:18px 13px 40px}.hero,.lower{grid-template-columns:1fr}.boardhead{display:none}.player{grid-template-columns:30px 1fr 1fr;gap:8px;padding:14px}.player .wins,.player .losses{display:none}.player .tier{text-align:right}.player .lp{text-align:right}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:17px}.sectionhead{align-items:center}.actions{flex-wrap:wrap}.top{margin-bottom:22px}}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#202744 0%,var(--bg) 55%);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:28px 22px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:34px}
+.brand{display:flex;align-items:center;gap:13px}
+.sigil{width:44px;height:44px;border:1px solid #806b42;border-radius:13px;display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:21px;background:linear-gradient(145deg,#282337,#121725)}
+.brand h1{font-size:16px;letter-spacing:.13em;margin:0}
+.brand small{color:var(--muted);letter-spacing:.19em;font-size:10px}
+.status{border:1px solid #34534f;background:#102421;color:#8de0c9;border-radius:999px;padding:7px 12px;font-size:11px;letter-spacing:.1em}
+.hero{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin-bottom:18px}
+.panel{background:linear-gradient(145deg,rgba(24,30,47,.96),rgba(15,19,31,.98));border:1px solid var(--line);border-radius:18px;padding:23px;box-shadow:0 14px 45px #0002}
+.eyebrow{color:var(--gold);font-size:10px;letter-spacing:.2em;font-weight:800}
+.hero h2{font-size:clamp(27px,5vw,48px);line-height:1.05;margin:12px 0 9px;letter-spacing:-.04em}
+.hero p{color:var(--muted);margin:0;max-width:550px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:24px}
+.stat{background:#0d1220;border:1px solid #222b3d;border-radius:12px;padding:12px}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:10px;color:var(--muted);letter-spacing:.12em}
+.side{display:flex;flex-direction:column;justify-content:space-between}
+.side h3{margin:4px 0 0;font-size:17px}
+.side .note{color:var(--muted);font-size:12px;margin-top:7px}
+.tagrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tag{font-size:11px;padding:6px 9px;border-radius:8px;background:#20283a;color:#cbd4e8;border:1px solid #2d3850}
+.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:30px 0 13px}
+.sectionhead h3{font-size:17px;margin:0}
+.sectionhead span{font-size:11px;color:var(--muted)}
+.board{overflow:hidden;padding:0}
+.boardhead,.player{display:grid;grid-template-columns:52px 1.7fr 1fr 1fr 1fr;align-items:center;gap:12px;padding:15px 20px}
+.boardhead{color:var(--muted);font-size:10px;letter-spacing:.13em;background:#0d1220;border-bottom:1px solid var(--line)}
+.player{border-bottom:1px solid #20283a}
+.player:last-child{border:0}
+.ranknum{font-weight:900;color:var(--gold);font-size:19px}
+.who{display:flex;align-items:center;gap:11px;min-width:0}
+.avatar{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#3a3452,#1c293a);display:grid;place-items:center;color:#d9c18d;font-weight:800}
+.who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who small{color:var(--muted);font-size:11px}
+.tier{font-weight:750}
+.tier small{display:block;color:var(--muted);font-weight:400;font-size:11px}
+.muted{color:var(--muted)}
+.wins{color:var(--cyan);font-variant-numeric:tabular-nums}
+.losses{color:var(--red);font-variant-numeric:tabular-nums}
+.lp{font-variant-numeric:tabular-nums}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.empty{padding:20px;border:1px dashed #38445b;border-radius:12px;color:var(--muted);font-size:13px;margin:16px}
+.feeditem{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #222b3d;font-size:13px}
+.feeditem:last-child{border:0}
+.feeditem small{color:var(--muted)}
+.disclaimer{margin-top:15px;padding:12px 14px;border-radius:10px;background:#171d2a;color:#aab4c9;font-size:11px;border:1px solid #283247}
+.refresh{border:1px solid #48536b;background:#20283a;color:#eef2fb;border-radius:10px;padding:9px 13px;font-weight:700;cursor:pointer}
+.refresh:hover{filter:brightness(1.15)}
+footer{color:#66718a;font-size:11px;text-align:center;margin-top:28px}
+@media(max-width:760px){
+ .wrap{padding:18px 13px 40px}
+ .hero,.lower{grid-template-columns:1fr}
+ .boardhead{display:none}
+ .player{grid-template-columns:30px 1fr 1fr;gap:8px;padding:14px}
+ .player .wins,.player .losses{display:none}
+ .player .tier{text-align:right}
+ .stats{gap:6px}
+ .stat{padding:10px}
+ .stat b{font-size:17px}
+ .sectionhead{align-items:center}
+ .top{margin-bottom:22px}
+}
 </style>
 </head>
-<body><main class="wrap">
-<header class="top"><div class="brand"><div class="sigil">P</div><div><h1>PAÇOCASOLOBOOM</h1><small>THE RANKED RACE</small></div></div><div class="status">● DESAFIO EM PREPARAÇÃO</div></header>
+
+<body>
+<main class="wrap">
+
+<header class="top">
+ <div class="brand">
+  <div class="sigil">P</div>
+  <div>
+   <h1>PAÇOCASOLOBOOM</h1>
+   <small>THE RANKED RACE</small>
+  </div>
+ </div>
+ <div class="status" id="connectionStatus">● CONECTANDO...</div>
+</header>
+
 <section class="hero">
- <div class="panel"><div class="eyebrow">SUMMONER'S RIFT · BR1</div><h2>QUEM VAI<br><span style="color:var(--gold)">CHEGAR MAIS LONGE?</span></h2><p>Quatro contas. Uma corrida até o topo. Acompanhe a escalada ranqueada dos participantes.</p><div class="stats"><div class="stat"><b>04</b><span>JOGADORES</span></div><div class="stat"><b>SOLO/DUO</b><span>FILA VÁLIDA</span></div><div class="stat"><b>∞</b><span>SEM PRAZO</span></div></div></div>
- <div class="panel side"><div><div class="eyebrow">REGRAS DA CORRIDA</div><h3>O elo define o campeão.</h3><div class="note">A classificação considera o tier, a divisão e os pontos de liga (PD). Dados reais serão carregados após conectar a API da Riot.</div><div class="tagrow"><span class="tag">BR1</span><span class="tag">RANKED SOLO/DUO</span><span class="tag">ATUALIZAÇÃO AUTOMÁTICA</span></div></div><div class="disclaimer">Prévia visual: os participantes e estatísticas abaixo são exemplos. Nenhum elo foi consultado ou inventado.</div></div>
+ <div class="panel">
+  <div class="eyebrow">SUMMONER'S RIFT · BR1</div>
+  <h2>QUEM VAI<br><span style="color:var(--gold)">CHEGAR MAIS LONGE?</span></h2>
+  <p>Quatro contas. Uma corrida até o topo. Acompanhe a escalada ranqueada dos participantes.</p>
+  <div class="stats">
+   <div class="stat"><b id="playerCount">0/4</b><span>JOGADORES</span></div>
+   <div class="stat"><b>SOLO/DUO</b><span>FILA VÁLIDA</span></div>
+   <div class="stat"><b>∞</b><span>SEM PRAZO</span></div>
+  </div>
+ </div>
+
+ <div class="panel side">
+  <div>
+   <div class="eyebrow">REGRAS DA CORRIDA</div>
+   <h3>O elo define o campeão.</h3>
+   <div class="note">A classificação considera o tier, a divisão e os pontos de liga (PD). Os dados são consultados diretamente no banco de dados.</div>
+   <div class="tagrow">
+    <span class="tag">BR1</span>
+    <span class="tag">RANKED SOLO/DUO</span>
+    <span class="tag">ATUALIZAÇÃO AUTOMÁTICA</span>
+   </div>
+  </div>
+  <div class="disclaimer">Os dados dos participantes são compartilhados entre todos os visitantes do site.</div>
+ </div>
 </section>
-<div class="sectionhead"><div><div class="eyebrow">LEADERBOARD</div><h3>Classificação geral</h3></div><span>4 vagas disponíveis</span></div>
-<section class="panel board"><div class="boardhead"><div>#</div><div>PARTICIPANTE</div><div>ELO ATUAL</div><div>VITÓRIAS</div><div>DERROTAS</div></div><div id="players"></div></section>
+
+<div class="sectionhead">
+ <div>
+  <div class="eyebrow">LEADERBOARD</div>
+  <h3>Classificação geral</h3>
+ </div>
+ <div class="actions">
+  <span id="slotCount">4 vagas disponíveis</span>
+  <button class="refresh" id="refreshButton" onclick="loadPlayers()">↻ Atualizar</button>
+ </div>
+</div>
+
+<section class="panel board">
+ <div class="boardhead">
+  <div>#</div>
+  <div>PARTICIPANTE</div>
+  <div>ELO ATUAL</div>
+  <div>VITÓRIAS</div>
+  <div>DERROTAS</div>
+ </div>
+ <div id="players">
+  <div class="empty">Carregando participantes...</div>
+ </div>
+</section>
+
 <section class="lower">
- <div><div class="sectionhead"><div><div class="eyebrow">PARTICIPANTES</div><h3>Montar a equipe</h3></div></div><div class="panel"><p class="muted" style="font-size:12px;margin-top:0">Adicione os Riot IDs no formato <b>Nome#TAG</b>. Nesta prévia, os dados ficam salvos apenas neste navegador.</p><form id="addForm"><div class="formrow"><input id="riotId" placeholder="Ex.: Jogador#BR1" maxlength="40" required><button class="btn primary">Adicionar</button></div></form><div class="note" id="formMsg" style="margin-top:10px"></div></div></div>
- <div><div class="sectionhead"><div><div class="eyebrow">ACTIVITY</div><h3>Últimas alterações</h3></div></div><div class="panel" id="activity"><div class="empty">Nenhuma atividade registrada. Adicione os quatro participantes para começar.</div></div></div>
+ <div>
+  <div class="sectionhead">
+   <div>
+    <div class="eyebrow">PARTICIPANTES</div>
+    <h3>Equipe PAÇOCASOLOBOOM</h3>
+   </div>
+  </div>
+  <div class="panel">
+   <p class="muted" style="font-size:12px;margin-top:0">
+    Os participantes são cadastrados pelo administrador. Todos podem acompanhar a classificação por este site.
+   </p>
+   <div class="disclaimer">
+    A competição possui quatro vagas. O ranking é compartilhado entre os participantes.
+   </div>
+  </div>
+ </div>
+
+ <div>
+  <div class="sectionhead">
+   <div>
+    <div class="eyebrow">ACTIVITY</div>
+    <h3>Últimas alterações</h3>
+   </div>
+  </div>
+  <div class="panel" id="activity">
+   <div class="empty">Carregando atividade...</div>
+  </div>
+ </div>
 </section>
-<footer>PAÇOCASOLOBOOM · projeto privado entre amigos · versão 0.1</footer>
+
+<footer>
+ PAÇOCASOLOBOOM · projeto privado entre amigos · versão 0.2
+ <div id="lastUpdated" style="margin-top:5px"></div>
+</footer>
+
 </main>
+
 <script>
-const key='pacocasoloboom_players_v1';
-let players=JSON.parse(localStorage.getItem(key)||'[]');
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function render(){
- const root=document.getElementById('players');
- if(!players.length){root.innerHTML='<div class="empty" style="margin:16px">Ainda não há participantes cadastrados. Adicione os Riot IDs abaixo para preencher as vagas.</div>';}
- else {root.innerHTML=players.map((p,i)=>`<div class="player"><div class="ranknum">${String(i+1).padStart(2,'0')}</div><div class="who"><div class="avatar">${esc(p.name.slice(0,1).toUpperCase())}</div><div><b>${esc(p.name)}</b><small>${esc(p.tag)} · aguardando sincronização</small></div></div><div class="tier muted">Unranked<small>Sem dados ainda</small></div><div class="wins muted">—</div><div class="losses muted">—</div></div>`).join('');}
- const act=document.getElementById('activity');
- act.innerHTML=players.length?players.map(p=>`<div class="feeditem"><span><b>${esc(p.name)}#${esc(p.tag)}</b><br><small>Participante cadastrado</small></span><small>Agora</small></div>`).join(''):'<div class="empty">Nenhuma atividade registrada. Adicione os quatro participantes para começar.</div>';
+const tierOrder = {
+ IRON:1,
+ BRONZE:2,
+ SILVER:3,
+ GOLD:4,
+ PLATINUM:5,
+ EMERALD:6,
+ DIAMOND:7,
+ MASTER:8,
+ GRANDMASTER:9,
+ CHALLENGER:10
+};
+
+const divisionOrder = {
+ IV:1,
+ III:2,
+ II:3,
+ I:4
+};
+
+function esc(value) {
+ return String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[char]));
 }
-document.getElementById('addForm').addEventListener('submit',e=>{
- e.preventDefault();const raw=document.getElementById('riotId').value.trim();const idx=raw.lastIndexOf('#');
- if(idx<1||idx===raw.length-1){document.getElementById('formMsg').textContent='Use o formato Nome#TAG.';return;}
- if(players.length>=4){document.getElementById('formMsg').textContent='As quatro vagas já estão preenchidas.';return;}
- const name=raw.slice(0,idx),tag=raw.slice(idx+1);
- if(players.some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.tag.toLowerCase()===tag.toLowerCase())){document.getElementById('formMsg').textContent='Esse Riot ID já foi adicionado.';return;}
- players.push({name,tag});localStorage.setItem(key,JSON.stringify(players));document.getElementById('riotId').value='';document.getElementById('formMsg').textContent='Participante adicionado nesta prévia!';render();
-});
-render();
-</script></body></html>
+
+function sortPlayers(players) {
+ return players.sort((a,b) => {
+  const tier = (tierOrder[b.tier] || 0) - (tierOrder[a.tier] || 0);
+  if (tier) return tier;
+
+  const division = (divisionOrder[b.division] || 0) - (divisionOrder[a.division] || 0);
+  if (division) return division;
+
+  return (b.lp || 0) - (a.lp || 0);
+ });
+}
+
+function formatTier(player) {
+ if (!player.tier || player.tier === 'UNRANKED') {
+  return '<div class="tier muted">Unranked<small>Sem classificação</small></div>';
+ }
+
+ return `
+  <div class="tier">
+   ${esc(player.tier)}
+   <small>${esc(player.division || '')}</small>
+   <small class="lp">${Number(player.lp || 0)} LP</small>
+  </div>
+ `;
+}
+
+async function loadPlayers() {
+ const root = document.getElementById('players');
+ const activity = document.getElementById('activity');
+ const status = document.getElementById('connectionStatus');
+ const button = document.getElementById('refreshButton');
+
+ button.disabled = true;
+ button.textContent = 'Carregando...';
+
+ try {
+  const response = await fetch('/api/players', {
+   cache: 'no-store'
+  });
+
+  if (!response.ok) {
+   throw new Error('Erro HTTP ' + response.status);
+  }
+
+  const players = sortPlayers(await response.json());
+
+  document.getElementById('playerCount').textContent = `${players.length}/4`;
+
+  const available = Math.max(0, 4 - players.length);
+  document.getElementById('slotCount').textContent =
+   `${available} ${available === 1 ? 'vaga disponível' : 'vagas disponíveis'}`;
+
+  if (!players.length) {
+   root.innerHTML = '<div class="empty">Ainda não há participantes cadastrados.</div>';
+   activity.innerHTML = '<div class="empty">Nenhuma atividade registrada.</div>';
+  } else {
+   root.innerHTML = players.map((p,index) => `
+    <div class="player">
+     <div class="ranknum">${String(index + 1).padStart(2,'0')}</div>
+     <div class="who">
+      <div class="avatar">${esc((p.game_name || '?').slice(0,1).toUpperCase())}</div>
+      <div>
+       <b>${esc(p.game_name)}</b>
+       <small>#${esc(p.tag_line)}</small>
+      </div>
+     </div>
+     ${formatTier(p)}
+     <div class="wins">${Number(p.wins || 0)}</div>
+     <div class="losses">${Number(p.losses || 0)}</div>
+    </div>
+   `).join('');
+
+   activity.innerHTML = players.map(p => `
+    <div class="feeditem">
+     <span>
+      <b>${esc(p.game_name)}#${esc(p.tag_line)}</b><br>
+      <small>${esc(p.tier || 'UNRANKED')} ${esc(p.division || '')} · ${Number(p.lp || 0)} LP</small>
+     </span>
+     <small>${p.updated_at ? new Date(p.updated_at).toLocaleString('pt-BR') : 'Sem data'}</small>
+    </div>
+   `).join('');
+  }
+
+  status.textContent = '● CONECTADO AO BANCO';
+  status.style.borderColor = '#34534f';
+  status.style.background = '#102421';
+  status.style.color = '#8de0c9';
+
+  document.getElementById('lastUpdated').textContent =
+   'Última consulta: ' + new Date().toLocaleTimeString('pt-BR');
+
+ } catch(error) {
+  console.error(error);
+
+  root.innerHTML = `
+   <div class="empty">
+    Não foi possível carregar o ranking.<br>
+    Erro: ${esc(error.message)}
+   </div>
+  `;
+
+  status.textContent = '● ERRO DE CONEXÃO';
+  status.style.borderColor = '#75404a';
+  status.style.background = '#2b151c';
+  status.style.color = '#f17b83';
+
+ } finally {
+  button.disabled = false;
+  button.textContent = '↻ Atualizar';
+ }
+}
+
+loadPlayers();
+setInterval(loadPlayers, 60000);
+</script>
+
+</body>
+</html>
