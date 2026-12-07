@@ -39,7 +39,7 @@ body{margin:0;background:radial-gradient(ellipse at 50% -20%,#202744 0%,var(--bg
 .player:last-child{border:0}
 .ranknum{font-weight:900;color:var(--gold);font-size:19px}
 .who{display:flex;align-items:center;gap:11px;min-width:0}
-.avatar{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:linear-gradient(135deg,#3a3452,#1c293a);display:grid;place-items:center;color:#d9c18d;font-weight:800}
+.avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;object-fit:cover;overflow:hidden;background:linear-gradient(135deg,#3a3452,#1c293a);display:grid;place-items:center;color:#d9c18d;font-weight:800}
 .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who small{color:var(--muted);font-size:11px}
 .tier{font-weight:750}
@@ -207,7 +207,7 @@ async function loadPlayers(){
     const winrate=total?((wins/total)*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'—';
     return `<div class="player">
      <div class="ranknum">${String(index+1).padStart(2,'0')}</div>
-     <div class="who"><div class="avatar">${esc((p.game_name||'?').slice(0,1).toUpperCase())}</div><div><b>${esc(p.game_name)}</b><small>#${esc(p.tag_line)}</small></div></div>
+     <div class="who">${p.avatar_url ? `<img class="avatar" src="${esc(p.avatar_url)}" alt="Foto de ${esc(p.game_name)}">` : `<div class="avatar">${esc((p.game_name||'?').slice(0,1).toUpperCase())}</div>`}<div><b>${esc(p.game_name)}</b><small>#${esc(p.tag_line)}</small></div></div>
      ${formatTier(p)}
      <div class="champions">${championMarkup(p.champions)}</div>
      <div class="winrate">${winrate}</div>
