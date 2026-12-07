@@ -39,6 +39,9 @@ body{margin:0;background:radial-gradient(ellipse at 50% -20%,#202744 0%,var(--bg
 .player:last-child{border:0}
 .ranknum{font-weight:900;color:var(--gold);font-size:19px}
 .who{display:flex;align-items:center;gap:11px;min-width:0}
+.lane-icon{width:23px;height:23px;flex:0 0 23px;display:grid;place-items:center;color:#aab4c9;opacity:.95}
+.lane-icon svg{width:22px;height:22px;display:block}
+.lane-icon[data-lane="TOP"]{color:#e6bd69}.lane-icon[data-lane="JUNGLE"]{color:#79c99a}.lane-icon[data-lane="MID"]{color:#a99af2}.lane-icon[data-lane="ADC"]{color:#75c9e8}.lane-icon[data-lane="SUPPORT"]{color:#e69cc5}
 .avatar{width:58px;height:58px;flex:0 0 58px;border-radius:50%;object-fit:cover;object-position:center;overflow:hidden;background:linear-gradient(135deg,#3a3452,#1c293a);display:grid;place-items:center;color:#d9c18d;font-weight:800}
 .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who small{color:var(--muted);font-size:11px}
@@ -169,6 +172,19 @@ function sortPlayers(players){
   return (b.lp||0)-(a.lp||0);
  });
 }
+const laneNames={TOP:'TOP',JUNGLE:'JUNGLE',MID:'MID',ADC:'ADC',SUPPORT:'SUPORTE'};
+function laneMarkup(lane){
+ const icons={
+  TOP:'<path d="M12 3 19 10 12 21 5 10 12 3Z"/><path d="M12 7v10M8 11h8"/>',
+  JUNGLE:'<path d="M12 21V11"/><path d="M12 14C5 14 4 8 4 5c5 0 9 2 8 9Z"/><path d="M12 17c0-6 4-10 8-10 0 5-2 10-8 10Z"/>',
+  MID:'<path d="m12 2 2.6 6.2L21 11l-6.4 2.8L12 20l-2.6-6.2L3 11l6.4-2.8L12 2Z"/><circle cx="12" cy="11" r="2"/>',
+  ADC:'<path d="M5 4c8 0 13 5 13 13"/><path d="m5 4 2 5M18 17l-5-1"/><path d="M4 20 19 5"/>',
+  SUPPORT:'<path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"/><path d="M12 7v8M8 11h8"/>'
+ };
+ const key=String(lane||'').toUpperCase();
+ if(!icons[key])return '';
+ return `<span class="lane-icon" data-lane="${key}" title="${laneNames[key]}" aria-label="${laneNames[key]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[key]}</svg></span>`;
+}
 function formatTier(player){
  if(!player.tier||player.tier==='UNRANKED')return '<div class="tier muted">Unranked<small>Sem classificação</small></div>';
  return `<div class="tier">${esc(player.tier)}<small>${esc(player.division||'')}</small><small class="lp">${Number(player.lp||0)} LP</small></div>`;
@@ -207,7 +223,7 @@ async function loadPlayers(){
     const winrate=total?((wins/total)*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'—';
     return `<div class="player">
      <div class="ranknum">${String(index+1).padStart(2,'0')}</div>
-     <div class="who">${p.avatar_url ? `<img class="avatar" src="${esc(p.avatar_url)}" alt="Foto de ${esc(p.game_name)}">` : `<div class="avatar">${esc((p.game_name||'?').slice(0,1).toUpperCase())}</div>`}<div><b>${esc(p.game_name)}</b><small>#${esc(p.tag_line)}</small></div></div>
+     <div class="who">${p.avatar_url ? `<img class="avatar" src="${esc(p.avatar_url)}" alt="Foto de ${esc(p.game_name)}">` : `<div class="avatar">${esc((p.game_name||'?').slice(0,1).toUpperCase())}</div>`}${laneMarkup(p.lane)}<div><b>${esc(p.game_name)}</b><small>#${esc(p.tag_line)}</small></div></div>
      ${formatTier(p)}
      <div class="champions">${championMarkup(p.champions)}</div>
      <div class="winrate">${winrate}</div>
