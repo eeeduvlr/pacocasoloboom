@@ -157,7 +157,7 @@ footer{color:#66718a;font-size:11px;text-align:center;margin-top:28px}
 <script>
 const tierOrder={IRON:1,BRONZE:2,SILVER:3,GOLD:4,PLATINUM:5,EMERALD:6,DIAMOND:7,MASTER:8,GRANDMASTER:9,CHALLENGER:10};
 const divisionOrder={IV:1,III:2,II:3,I:4};
-let championImages={};
+let championImagesById={};
 
 function esc(value){
  return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -179,7 +179,7 @@ function championMarkup(champions){
  if(!Array.isArray(champions)||!champions.length)return '<span class="muted" style="font-size:11px">Sem dados ainda</span>';
  return champions.slice(0,3).map(champ=>{
   const name=String(champ.champion_name||'');
-  const image=championImages[name];
+  const image=championImagesById[Number(champ.champion_id)];
   const portrait=image
    ? `<img src="${esc(image)}" alt="${esc(name)}" loading="lazy" title="${esc(name)}">`
    : `<div class="champ-fallback" title="${esc(name)}">${esc(name.slice(0,2).toUpperCase())}</div>`;
@@ -190,10 +190,10 @@ async function loadChampionImages(){
  try{
   const versions=await fetch('https://ddragon.leagueoflegends.com/api/versions.json',{cache:'force-cache'}).then(r=>r.json());
   const version=versions[0];
-  const data=await fetch(`https://ddragon.leagueoflegends.com/cdn/${version}/data/pt_BR/champion.json`,{cache:'force-cache'}).then(r=>r.json());
-  championImages={};
+  const data=await fetch(`https://ddragon.leagueoflegends.com/cdn/${version}/data/en_US/champion.json`,{cache:'no-store'}).then(r=>r.json());
+  championImagesById={};
   Object.values(data.data).forEach(champ=>{
-   championImages[champ.name]=`https://ddragon.leagueoflegends.com/cdn/${version}/img/champion/${champ.image.full}`;
+   championImagesById[Number(champ.key)]=`https://ddragon.leagueoflegends.com/cdn/${version}/img/champion/${champ.image.full}`;
   });
  }catch(error){console.warn('Não foi possível carregar os retratos dos campeões:',error);}
 }
