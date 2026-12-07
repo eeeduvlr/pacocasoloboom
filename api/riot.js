@@ -91,9 +91,15 @@ export default async function handler(req, res) {
       }
     );
 
-    if (!saveResponse.ok) {
-      throw new Error("Erro ao salvar jogador no Supabase");
-    }
+   if (!saveResponse.ok) {
+  const details = await saveResponse.text();
+
+  return res.status(500).json({
+    error: "Erro ao salvar jogador no Supabase",
+    status: saveResponse.status,
+    details: details
+  });
+}
 
     const savedPlayers = await saveResponse.json();
     const player = savedPlayers[0];
