@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administração — PAÇOCASOLOBOOM</title>
+<style>
+:root{--bg:#090b12;--panel:#111522;--line:#252d40;--text:#f2f4fa;--muted:#8c96ad;--gold:#e6bd69;--red:#f17b83;--green:#8de0c9}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#202744 0%,var(--bg) 55%);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:34px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}.brand{font-weight:900;letter-spacing:.12em}.brand small{display:block;color:var(--muted);font-size:10px;font-weight:500;letter-spacing:.2em}
+.panel{background:linear-gradient(145deg,rgba(24,30,47,.96),rgba(15,19,31,.98));border:1px solid var(--line);border-radius:16px;padding:22px;margin:14px 0}
+h1{font-size:23px;margin:0 0 5px}h2{font-size:16px;margin:0 0 14px}.muted{color:var(--muted);font-size:13px}
+label{display:block;color:var(--muted);font-size:12px;margin:12px 0 5px}input{width:100%;background:#0d1220;color:var(--text);border:1px solid #303b52;border-radius:9px;padding:12px;font:inherit;outline:none}input:focus{border-color:var(--gold)}
+.row{display:grid;grid-template-columns:1fr 130px;gap:10px}.btn{border:1px solid #806b42;background:#302a21;color:#f5d58e;border-radius:9px;padding:11px 15px;font-weight:800;cursor:pointer;margin-top:14px}.btn:disabled{opacity:.55;cursor:wait}.btn.secondary{border-color:#48536b;background:#20283a;color:#eef2fb}.btn.danger{border-color:#75404a;background:#2b151c;color:#ffabb1;margin:0;padding:8px 11px}
+.player{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #252d40}.player:first-child{border-top:0}.player b{display:block}.player small{color:var(--muted)}.status{font-size:12px;color:var(--green);min-height:20px;margin-top:10px}.hidden{display:none!important}.top a{color:var(--gold);font-size:12px;text-decoration:none}
+@media(max-width:520px){.row{grid-template-columns:1fr}.player{align-items:flex-start}.player .btn{white-space:nowrap}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><div class="brand">PAÇOCASOLOBOOM<small>ÁREA DO ADMINISTRADOR</small></div><a href="/">← VOLTAR AO RANKING</a></header>
+
+<section class="panel" id="loginPanel">
+<h1>Acesso administrativo</h1><p class="muted">Entre com a senha de administrador para gerenciar as quatro contas da competição.</p>
+<form id="loginForm"><label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" required><button class="btn" id="loginButton">Entrar</button></form>
+<div class="status" id="loginStatus"></div>
+</section>
+
+<div id="adminPanel" class="hidden">
+<section class="panel">
+<h1>Gerenciar participantes</h1>
+<p class="muted">Cadastre até quatro Riot IDs. Contas sem elo começam como UNRANKED e entram no acompanhamento automático. Os participantes cadastrados aqui aparecem no ranking público.</p>
+<h2 id="slots">0/4 contas cadastradas</h2>
+<form id="addForm">
+<div class="row">
+<div><label for="gameName">Nome do jogo</label><input id="gameName" placeholder="Ex.: MeuNick" maxlength="64" required></div>
+<div><label for="tagLine">Tag</label><input id="tagLine" placeholder="Ex.: BR1" maxlength="16" required></div>
+</div>
+<button class="btn" id="addButton">+ Cadastrar conta</button>
+</form>
+<div class="status" id="addStatus"></div>
+</section>
+<section class="panel">
+<h2>Contas cadastradas</h2>
+<div id="players"><p class="muted">Carregando...</p></div>
+</section>
+<button class="btn secondary" id="logoutButton">Sair da administração</button>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function api(method,body){
+ const response=await fetch('/api/admin',{method,credentials:'same-origin',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+ const data=await response.json().catch(()=>({error:'Resposta inválida do servidor.'}));
+ if(!response.ok)throw new Error(data.error||'Erro na solicitação.');
+ return data;
+}
+function showAdmin(){ $('loginPanel').classList.add('hidden');$('adminPanel').classList.remove('hidden');loadPlayers(); }
+function showLogin(){ $('adminPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden'); }
+async function loadPlayers(){
+ try{
+  const data=await api('GET');
+  $('slots').textContent=`${data.players.length}/4 contas cadastradas`;
+  $('players').innerHTML=data.players.length?data.players.map(p=>`<div class="player"><div><b>${escapeHtml(p.game_name)}#${escapeHtml(p.tag_line)}</b><small>${escapeHtml(p.tier||'UNRANKED')} ${escapeHtml(p.division||'')} · ${Number(p.lp||0)} LP</small></div><button class="btn danger" data-remove="${p.id}">Remover</button></div>`).join(''):'<p class="muted">Nenhuma conta cadastrada ainda.</p>';
+  $('players').querySelectorAll('[data-remove]').forEach(button=>button.addEventListener('click',()=>removePlayer(button.dataset.remove)));
+  $('addButton').disabled=data.players.length>=4;
+  $('addButton').textContent=data.players.length>=4?'Quatro vagas preenchidas':'+ Cadastrar conta';
+ }catch(error){showLogin();$('loginStatus').textContent=error.message;}
+}
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('loginButton').disabled=true;$('loginStatus').textContent='Verificando...';
+ try{await api('POST',{action:'login',password:$('password').value});$('password').value='';showAdmin();}
+ catch(error){$('loginStatus').textContent=error.message;}
+ finally{$('loginButton').disabled=false;}
+});
+$('addForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('addButton').disabled=true;$('addStatus').textContent='Consultando Riot ID na Riot Games...';
+ try{
+  const result=await api('POST',{action:'add',gameName:$('gameName').value,tagLine:$('tagLine').value});
+  $('addStatus').textContent=`Conta ${result.player.game_name}#${result.player.tag_line} cadastrada com sucesso.`;
+  $('gameName').value='';$('tagLine').value='';await loadPlayers();
+ }catch(error){$('addStatus').textContent=error.message;}
+ finally{$('addButton').disabled=false;}
+});
+async function removePlayer(playerId){
+ if(!confirm('Remover esta conta do desafio? O histórico e os campeões dela também serão apagados.'))return;
+ try{await api('DELETE',{playerId});$('addStatus').textContent='Conta removida.';await loadPlayers();}
+ catch(error){alert(error.message);}
+}
+$('logoutButton').addEventListener('click',async()=>{try{await api('POST',{action:'logout'});}finally{showLogin();}});
+api('GET').then(()=>showAdmin()).catch(()=>showLogin());
+</script>
+</body>
+</html>
