@@ -1,234 +1,67 @@
 import crypto from "crypto";
-
-const COOKIE_NAME = "pacoca_admin";
-const SESSION_SECONDS = 8 * 60 * 60;
-
-function safeEqual(a, b) {
-  const left = Buffer.from(String(a || ""));
-  const right = Buffer.from(String(b || ""));
-  return left.length === right.length && crypto.timingSafeEqual(left, right);
-}
-
-function getCookie(req, name) {
-  const header = req.headers.cookie || "";
-  const item = header.split(";").map(v => v.trim()).find(v => v.startsWith(name + "="));
-  return item ? decodeURIComponent(item.slice(name.length + 1)) : "";
-}
-
-function sign(value, secret) {
-  return crypto.createHmac("sha256", secret).update(value).digest("base64url");
-}
-
-function createSession(secret) {
-  const payload = Buffer.from(JSON.stringify({
-    exp: Math.floor(Date.now() / 1000) + SESSION_SECONDS
-  })).toString("base64url");
-  return `${payload}.${sign(payload, secret)}`;
-}
-
-function isAuthenticated(req, secret) {
-  const token = getCookie(req, COOKIE_NAME);
-  if (!token) return false;
-  const [payload, signature] = token.split(".");
-  if (!payload || !signature || !safeEqual(signature, sign(payload, secret))) return false;
-  try {
-    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-    return Number(data.exp) > Math.floor(Date.now() / 1000);
-  } catch {
-    return false;
+const COOKIE="pacoca_admin", BUCKET="player-avatars", SESSION=8*60*60;
+const json=(res,status,data)=>res.status(status).json(data);
+function equal(a,b){const x=Buffer.from(String(a||"")),y=Buffer.from(String(b||""));return x.length===y.length&&crypto.timingSafeEqual(x,y);}
+function sign(v,s){return crypto.createHmac("sha256",s).update(v).digest("base64url");}
+function cookie(req){const v=(req.headers.cookie||"").split(";").map(x=>x.trim()).find(x=>x.startsWith(COOKIE+"="));return v?decodeURIComponent(v.slice(COOKIE.length+1)):"";}
+function session(s){const p=Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+SESSION})).toString("base64url");return p+"."+sign(p,s);}
+function auth(req,s){const t=cookie(req),[p,h]=t.split(".");if(!p||!h||!equal(h,sign(p,s)))return false;try{return JSON.parse(Buffer.from(p,"base64url").toString()).exp>Date.now()/1000;}catch{return false;}}
+function setCookie(res,v,age){res.setHeader("Set-Cookie",`${COOKIE}=${encodeURIComponent(v)}; HttpOnly; Secure; SameSite=Strict; Path=/api; Max-Age=${age}`);}
+async function body(req){if(req.body&&typeof req.body==="object")return req.body;let s="";for await(const c of req)s+=c;try{return JSON.parse(s||"{}");}catch{return {};}}
+function cfg(){const c={url:process.env.SUPABASE_URL?.replace(/\/$/,""),key:process.env.SUPABASE_SERVICE_ROLE_KEY,riot:process.env.RIOT_API_KEY,password:process.env.ADMIN_PASSWORD,secret:process.env.ADMIN_SESSION_SECRET};if(Object.values(c).some(x=>!x)||c.secret.length<32)throw Error("Verifique as variáveis do Supabase, Riot e administrador na Vercel.");return c;}
+async function sb(c,path,opt={}){const r=await fetch(`${c.url}/rest/v1/${path}`,{...opt,headers:{apikey:c.key,Authorization:`Bearer ${c.key}`,"Content-Type":"application/json",...(opt.headers||{})}});const t=await r.text();if(!r.ok)throw Error(`Supabase (${r.status}): ${t}`);return t?JSON.parse(t):[];}
+async function store(c,path,opt={}){const r=await fetch(`${c.url}/storage/v1/${path}`,{...opt,headers:{apikey:c.key,Authorization:`Bearer ${c.key}`,...(opt.headers||{})}});const t=await r.text();if(!r.ok)throw Error(`Supabase Storage (${r.status}): ${t}`);return t?JSON.parse(t):{};}
+async function riot(url,key){const r=await fetch(url,{headers:{"X-Riot-Token":key},cache:"no-store"}),t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).status?.message||t;}catch{}throw Error(`Riot API (${r.status}): ${m}`);}return t?JSON.parse(t):null;}
+function oldPath(url){const marker=`/storage/v1/object/public/${BUCKET}/`,i=(url||"").indexOf(marker);return i<0?null:decodeURIComponent(url.slice(i+marker.length).split("?")[0]);}
+export default async function handler(req,res){
+ let c;try{c=cfg();}catch(e){return json(res,500,{error:e.message});}
+ if(req.method==="POST"){
+  const b=await body(req);
+  if(b.action==="login"){if(!equal(b.password,c.password))return json(res,401,{error:"Senha incorreta."});setCookie(res,session(c.secret),SESSION);return json(res,200,{success:true});}
+  if(b.action==="logout"){setCookie(res,"",0);return json(res,200,{success:true});}
+  if(!auth(req,c.secret))return json(res,401,{error:"Acesso não autorizado. Entre novamente."});
+  if(b.action==="add"){
+   const gameName=String(b.gameName||"").trim(),tagLine=String(b.tagLine||"").trim().replace(/^#/,"");
+   if(!gameName||!tagLine)return json(res,400,{error:"Informe o Riot ID e a tag."});
+   try{
+    const list=await sb(c,"players?select=id,game_name,tag_line&order=created_at.asc");
+    if(list.length>=4)return json(res,409,{error:"As quatro vagas já estão preenchidas."});
+    if(list.some(p=>p.game_name.toLowerCase()===gameName.toLowerCase()&&p.tag_line.toLowerCase()===tagLine.toLowerCase()))return json(res,409,{error:"Essa conta já está cadastrada."});
+    const a=await riot(`https://americas.api.riotgames.com/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`,c.riot);
+    const entries=await riot(`https://br1.api.riotgames.com/lol/league/v4/entries/by-puuid/${encodeURIComponent(a.puuid)}`,c.riot);
+    const solo=(entries||[]).find(x=>x.queueType==="RANKED_SOLO_5x5");
+    const p={game_name:a.gameName||gameName,tag_line:a.tagLine||tagLine,puuid:a.puuid,tier:solo?.tier||"UNRANKED",division:solo?.rank||null,lp:solo?.leaguePoints||0,wins:solo?.wins||0,losses:solo?.losses||0,updated_at:new Date().toISOString()};
+    const out=await sb(c,"players?on_conflict=game_name,tag_line&select=id,game_name,tag_line,tier,division,lp,wins,losses,avatar_url",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify(p)});
+    return json(res,200,{success:true,player:out[0]||p});
+   }catch(e){return json(res,400,{error:e.message});}
   }
-}
-
-function setCookie(res, value, maxAge) {
-  res.setHeader("Set-Cookie",
-    `${COOKIE_NAME}=${encodeURIComponent(value)}; HttpOnly; Secure; SameSite=Strict; Path=/api; Max-Age=${maxAge}`);
-}
-
-function clearCookie(res) {
-  setCookie(res, "", 0);
-}
-
-function json(res, status, data) {
-  return res.status(status).json(data);
-}
-
-async function readBody(req) {
-  if (req.body && typeof req.body === "object") return req.body;
-  let raw = "";
-  for await (const chunk of req) raw += chunk;
-  try { return JSON.parse(raw || "{}"); } catch { return {}; }
-}
-
-function config() {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const riotKey = process.env.RIOT_API_KEY;
-  const adminPassword = process.env.ADMIN_PASSWORD;
-  const sessionSecret = process.env.ADMIN_SESSION_SECRET;
-  if (!url || !key || !riotKey || !adminPassword || !sessionSecret) {
-    throw new Error("Configure SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RIOT_API_KEY, ADMIN_PASSWORD e ADMIN_SESSION_SECRET na Vercel.");
+  if(b.action==="avatar"){
+   const id=String(b.playerId||""),m=String(b.dataUrl||"").match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+   if(!/^[0-9a-f-]{36}$/i.test(id))return json(res,400,{error:"Participante inválido."});
+   if(!m)return json(res,400,{error:"Envie uma imagem JPG, PNG ou WebP."});
+   const buf=Buffer.from(m[2],"base64");if(!buf.length||buf.length>2*1024*1024)return json(res,413,{error:"A imagem precisa ter no máximo 2 MB."});
+   try{
+    const exists=await sb(c,`players?select=id&id=eq.${encodeURIComponent(id)}`);if(!exists.length)return json(res,404,{error:"Participante não encontrado."});
+    await store(c,`object/${BUCKET}/${id}`,{method:"POST",headers:{"Content-Type":m[1],"x-upsert":"true"},body:buf});
+    const url=`${c.url}/storage/v1/object/public/${BUCKET}/${id}?v=${Date.now()}`;
+    await sb(c,`players?id=eq.${encodeURIComponent(id)}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({avatar_url:url})});
+    return json(res,200,{success:true,avatar_url:url});
+   }catch(e){return json(res,500,{error:e.message});}
   }
-  if (sessionSecret.length < 32) throw new Error("ADMIN_SESSION_SECRET precisa ter pelo menos 32 caracteres.");
-  return { url: url.replace(/\/$/, ""), key, riotKey, adminPassword, sessionSecret };
-}
-
-function sbHeaders(key, extra = {}) {
-  return {
-    apikey: key,
-    Authorization: `Bearer ${key}`,
-    "Content-Type": "application/json",
-    ...extra
-  };
-}
-
-async function supabase(url, key, path, options = {}) {
-  const response = await fetch(`${url}/rest/v1/${path}`, {
-    ...options,
-    headers: sbHeaders(key, options.headers || {})
-  });
-  const text = await response.text();
-  if (!response.ok) throw new Error(`Supabase (${response.status}): ${text}`);
-  return text ? JSON.parse(text) : [];
-}
-
-async function riotGet(url, riotKey) {
-  const response = await fetch(url, {
-    headers: { "X-Riot-Token": riotKey },
-    cache: "no-store"
-  });
-  const text = await response.text();
-  if (!response.ok) {
-    let message = text;
-    try { message = JSON.parse(text).status?.message || text; } catch {}
-    throw new Error(`Riot API (${response.status}): ${message}`);
+  if(b.action==="remove_avatar"){
+   const id=String(b.playerId||"");if(!/^[0-9a-f-]{36}$/i.test(id))return json(res,400,{error:"Participante inválido."});
+   try{const rows=await sb(c,`players?select=avatar_url&id=eq.${encodeURIComponent(id)}`);if(!rows.length)return json(res,404,{error:"Participante não encontrado."});const p=oldPath(rows[0].avatar_url);if(p)await store(c,`object/${BUCKET}`,{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({prefixes:[p]})});await sb(c,`players?id=eq.${encodeURIComponent(id)}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({avatar_url:null})});return json(res,200,{success:true});}catch(e){return json(res,500,{error:e.message});}
   }
-  return text ? JSON.parse(text) : null;
-}
-
-export default async function handler(req, res) {
-  let cfg;
-  try {
-    cfg = config();
-  } catch (error) {
-    return json(res, 500, { error: error.message });
-  }
-
-  if (req.method === "POST") {
-    const body = await readBody(req);
-
-    if (body.action === "login") {
-      if (!safeEqual(body.password, cfg.adminPassword)) {
-        return json(res, 401, { error: "Senha incorreta." });
-      }
-      setCookie(res, createSession(cfg.sessionSecret), SESSION_SECONDS);
-      return json(res, 200, { success: true });
-    }
-
-    if (body.action === "logout") {
-      clearCookie(res);
-      return json(res, 200, { success: true });
-    }
-
-    if (!isAuthenticated(req, cfg.sessionSecret)) {
-      return json(res, 401, { error: "Acesso não autorizado. Entre novamente." });
-    }
-
-    if (body.action === "add") {
-      const gameName = String(body.gameName || "").trim();
-      const tagLine = String(body.tagLine || "").trim().replace(/^#/, "");
-      if (!gameName || !tagLine) return json(res, 400, { error: "Informe o Riot ID e a tag." });
-
-      try {
-        const current = await supabase(
-          cfg.url, cfg.key,
-          "players?select=id,game_name,tag_line&order=created_at.asc"
-        );
-        if (current.length >= 4) return json(res, 409, { error: "As quatro vagas já estão preenchidas." });
-
-        const duplicate = current.some(p =>
-          p.game_name.toLowerCase() === gameName.toLowerCase() &&
-          p.tag_line.toLowerCase() === tagLine.toLowerCase()
-        );
-        if (duplicate) return json(res, 409, { error: "Essa conta já está cadastrada." });
-
-        const account = await riotGet(
-          `https://americas.api.riotgames.com/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`,
-          cfg.riotKey
-        );
-
-        const entries = await riotGet(
-          `https://br1.api.riotgames.com/lol/league/v4/entries/by-puuid/${encodeURIComponent(account.puuid)}`,
-          cfg.riotKey
-        );
-        const solo = (entries || []).find(e => e.queueType === "RANKED_SOLO_5x5");
-
-        const player = {
-          game_name: account.gameName || gameName,
-          tag_line: account.tagLine || tagLine,
-          puuid: account.puuid,
-          tier: solo?.tier || "UNRANKED",
-          division: solo?.rank || null,
-          lp: solo?.leaguePoints || 0,
-          wins: solo?.wins || 0,
-          losses: solo?.losses || 0,
-          updated_at: new Date().toISOString()
-        };
-
-        const inserted = await supabase(
-          cfg.url, cfg.key,
-          "players?on_conflict=game_name,tag_line&select=id,game_name,tag_line,tier,division,lp,wins,losses",
-          {
-            method: "POST",
-            headers: { Prefer: "resolution=merge-duplicates,return=representation" },
-            body: JSON.stringify(player)
-          }
-        );
-
-        return json(res, 200, { success: true, player: inserted[0] || player });
-      } catch (error) {
-        return json(res, 400, { error: error.message });
-      }
-    }
-
-    return json(res, 400, { error: "Ação inválida." });
-  }
-
-  if (req.method === "GET") {
-    if (!isAuthenticated(req, cfg.sessionSecret)) {
-      return json(res, 401, { error: "Acesso não autorizado." });
-    }
-    try {
-      const players = await supabase(
-        cfg.url, cfg.key,
-        "players?select=id,game_name,tag_line,tier,division,lp,wins,losses,updated_at&order=created_at.asc"
-      );
-      return json(res, 200, { players });
-    } catch (error) {
-      return json(res, 500, { error: error.message });
-    }
-  }
-
-  if (req.method === "DELETE") {
-    if (!isAuthenticated(req, cfg.sessionSecret)) {
-      return json(res, 401, { error: "Acesso não autorizado." });
-    }
-    const body = await readBody(req);
-    const playerId = String(body.playerId || "");
-    if (!/^[0-9a-f-]{36}$/i.test(playerId)) {
-      return json(res, 400, { error: "Participante inválido." });
-    }
-
-    try {
-      // Remove dependências primeiro para não deixar histórico órfão.
-      await supabase(cfg.url, cfg.key, `player_champions?player_id=eq.${encodeURIComponent(playerId)}`, { method: "DELETE" });
-      await supabase(cfg.url, cfg.key, `rank_history?player_id=eq.${encodeURIComponent(playerId)}`, { method: "DELETE" });
-      await supabase(cfg.url, cfg.key, `players?id=eq.${encodeURIComponent(playerId)}`, { method: "DELETE" });
-      return json(res, 200, { success: true });
-    } catch (error) {
-      return json(res, 500, { error: error.message });
-    }
-  }
-
-  res.setHeader("Allow", "GET, POST, DELETE");
-  return json(res, 405, { error: "Método não permitido." });
+  return json(res,400,{error:"Ação inválida."});
+ }
+ if(req.method==="GET"){
+  if(!auth(req,c.secret))return json(res,401,{error:"Acesso não autorizado."});
+  try{return json(res,200,{players:await sb(c,"players?select=id,game_name,tag_line,tier,division,lp,wins,losses,updated_at,avatar_url&order=created_at.asc")});}catch(e){return json(res,500,{error:e.message});}
+ }
+ if(req.method==="DELETE"){
+  if(!auth(req,c.secret))return json(res,401,{error:"Acesso não autorizado."});
+  const b=await body(req),id=String(b.playerId||"");if(!/^[0-9a-f-]{36}$/i.test(id))return json(res,400,{error:"Participante inválido."});
+  try{const rows=await sb(c,`players?select=avatar_url&id=eq.${encodeURIComponent(id)}`),p=rows.length?oldPath(rows[0].avatar_url):null;if(p)await store(c,`object/${BUCKET}`,{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({prefixes:[p]})});await sb(c,`player_champions?player_id=eq.${encodeURIComponent(id)}`,{method:"DELETE"});await sb(c,`rank_history?player_id=eq.${encodeURIComponent(id)}`,{method:"DELETE"});await sb(c,`players?id=eq.${encodeURIComponent(id)}`,{method:"DELETE"});return json(res,200,{success:true});}catch(e){return json(res,500,{error:e.message});}
+ }
+ res.setHeader("Allow","GET,POST,DELETE");return json(res,405,{error:"Método não permitido."});
 }
