@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -34,13 +33,13 @@ body{margin:0;background:radial-gradient(ellipse at 50% -20%,#202744 0%,var(--bg
 .sectionhead h3{font-size:17px;margin:0}
 .sectionhead span{font-size:11px;color:var(--muted)}
 .board{overflow:hidden;padding:0}
-.boardhead,.player{display:grid;grid-template-columns:52px 1.7fr 1fr 1fr 1fr;align-items:center;gap:12px;padding:15px 20px}
-.boardhead{color:var(--muted);font-size:10px;letter-spacing:.13em;background:#0d1220;border-bottom:1px solid var(--line)}
+.boardhead,.player{display:grid;grid-template-columns:42px minmax(145px,1.35fr) minmax(105px,.8fr) minmax(190px,1.3fr) 75px 65px 65px;align-items:center;gap:10px;padding:15px 18px}
+.boardhead{color:var(--muted);font-size:10px;letter-spacing:.11em;background:#0d1220;border-bottom:1px solid var(--line)}
 .player{border-bottom:1px solid #20283a}
 .player:last-child{border:0}
 .ranknum{font-weight:900;color:var(--gold);font-size:19px}
 .who{display:flex;align-items:center;gap:11px;min-width:0}
-.avatar{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#3a3452,#1c293a);display:grid;place-items:center;color:#d9c18d;font-weight:800}
+.avatar{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:linear-gradient(135deg,#3a3452,#1c293a);display:grid;place-items:center;color:#d9c18d;font-weight:800}
 .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who small{color:var(--muted);font-size:11px}
 .tier{font-weight:750}
@@ -49,6 +48,12 @@ body{margin:0;background:radial-gradient(ellipse at 50% -20%,#202744 0%,var(--bg
 .wins{color:var(--cyan);font-variant-numeric:tabular-nums}
 .losses{color:var(--red);font-variant-numeric:tabular-nums}
 .lp{font-variant-numeric:tabular-nums}
+.winrate{font-weight:800;color:var(--cyan);font-variant-numeric:tabular-nums}
+.champions{display:flex;align-items:center;gap:9px;min-width:0}
+.champ{width:48px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.champ img,.champ-fallback{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #806b42;background:#20283a}
+.champ-fallback{display:grid;place-items:center;color:var(--gold);font-size:12px;font-weight:800}
+.champ span{font-size:9px;color:#cbd4e8;max-width:54px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lower{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .empty{padding:20px;border:1px dashed #38445b;border-radius:12px;color:var(--muted);font-size:13px;margin:16px}
 .feeditem{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #222b3d;font-size:13px}
@@ -57,33 +62,44 @@ body{margin:0;background:radial-gradient(ellipse at 50% -20%,#202744 0%,var(--bg
 .disclaimer{margin-top:15px;padding:12px 14px;border-radius:10px;background:#171d2a;color:#aab4c9;font-size:11px;border:1px solid #283247}
 .refresh{border:1px solid #48536b;background:#20283a;color:#eef2fb;border-radius:10px;padding:9px 13px;font-weight:700;cursor:pointer}
 .refresh:hover{filter:brightness(1.15)}
+.refresh:disabled{opacity:.6;cursor:wait}
+.actions{display:flex;align-items:center;gap:12px}
 footer{color:#66718a;font-size:11px;text-align:center;margin-top:28px}
-@media(max-width:760px){
+@media(max-width:900px){
+ .boardhead,.player{grid-template-columns:32px minmax(125px,1.2fr) minmax(90px,.8fr) minmax(150px,1.2fr) 65px;gap:8px;padding:13px}
+ .boardhead>*:nth-child(6),.boardhead>*:nth-child(7),.player>.wins,.player>.losses{display:none}
+}
+@media(max-width:650px){
  .wrap{padding:18px 13px 40px}
  .hero,.lower{grid-template-columns:1fr}
  .boardhead{display:none}
- .player{grid-template-columns:30px 1fr 1fr;gap:8px;padding:14px}
+ .player{grid-template-columns:26px minmax(105px,1fr) 88px;gap:7px;padding:13px 10px}
+ .player .champions{grid-column:2 / 4;grid-row:2;justify-content:flex-start;padding-left:0}
+ .player .winrate{grid-column:3;grid-row:1;text-align:right}
+ .player .tier{grid-column:2 / 3;grid-row:3;font-size:12px}
  .player .wins,.player .losses{display:none}
- .player .tier{text-align:right}
+ .player .ranknum{grid-column:1;grid-row:1}
+ .player .who{grid-column:2;grid-row:1}
+ .player .avatar{width:32px;height:32px;flex-basis:32px}
+ .player .champ{width:42px}
+ .champ img,.champ-fallback{width:34px;height:34px}
+ .champ span{font-size:9px}
  .stats{gap:6px}
  .stat{padding:10px}
  .stat b{font-size:17px}
  .sectionhead{align-items:center}
  .top{margin-bottom:22px}
+ .actions{gap:7px}
+ .actions span{font-size:10px}
 }
 </style>
 </head>
-
 <body>
 <main class="wrap">
-
 <header class="top">
  <div class="brand">
   <div class="sigil">P</div>
-  <div>
-   <h1>PAÇOCASOLOBOOM</h1>
-   <small>THE RANKED RACE</small>
-  </div>
+  <div><h1>PAÇOCASOLOBOOM</h1><small>THE RANKED RACE</small></div>
  </div>
  <div class="status" id="connectionStatus">● CONECTANDO...</div>
 </header>
@@ -99,230 +115,133 @@ footer{color:#66718a;font-size:11px;text-align:center;margin-top:28px}
    <div class="stat"><b>∞</b><span>SEM PRAZO</span></div>
   </div>
  </div>
-
  <div class="panel side">
   <div>
    <div class="eyebrow">REGRAS DA CORRIDA</div>
    <h3>O elo define o campeão.</h3>
-   <div class="note">A classificação considera o tier, a divisão e os pontos de liga (PD). Os dados são consultados diretamente no banco de dados.</div>
-   <div class="tagrow">
-    <span class="tag">BR1</span>
-    <span class="tag">RANKED SOLO/DUO</span>
-    <span class="tag">ATUALIZAÇÃO AUTOMÁTICA</span>
-   </div>
+   <div class="note">A classificação considera o tier, a divisão e os pontos de liga (PD). O winrate é calculado pelo histórico geral da fila Solo/Duo. Os campeões mostram os mais utilizados nas últimas 20 partidas.</div>
+   <div class="tagrow"><span class="tag">BR1</span><span class="tag">RANKED SOLO/DUO</span><span class="tag">ATUALIZAÇÃO AUTOMÁTICA</span></div>
   </div>
   <div class="disclaimer">Os dados dos participantes são compartilhados entre todos os visitantes do site.</div>
  </div>
 </section>
 
 <div class="sectionhead">
- <div>
-  <div class="eyebrow">LEADERBOARD</div>
-  <h3>Classificação geral</h3>
- </div>
- <div class="actions">
-  <span id="slotCount">4 vagas disponíveis</span>
-  <button class="refresh" id="refreshButton" onclick="loadPlayers()">↻ Atualizar</button>
- </div>
+ <div><div class="eyebrow">LEADERBOARD</div><h3>Classificação geral</h3></div>
+ <div class="actions"><span id="slotCount">4 vagas disponíveis</span><button class="refresh" id="refreshButton" onclick="loadPlayers()">↻ Atualizar</button></div>
 </div>
 
 <section class="panel board">
  <div class="boardhead">
-  <div>#</div>
-  <div>PARTICIPANTE</div>
-  <div>ELO ATUAL</div>
-  <div>VITÓRIAS</div>
-  <div>DERROTAS</div>
+  <div>#</div><div>PARTICIPANTE</div><div>ELO ATUAL</div><div>TOP 3 CAMPEÕES · ÚLTIMAS 20</div><div>WINRATE</div><div>VITÓRIAS</div><div>DERROTAS</div>
  </div>
- <div id="players">
-  <div class="empty">Carregando participantes...</div>
- </div>
+ <div id="players"><div class="empty">Carregando participantes...</div></div>
 </section>
 
 <section class="lower">
  <div>
-  <div class="sectionhead">
-   <div>
-    <div class="eyebrow">PARTICIPANTES</div>
-    <h3>Equipe PAÇOCASOLOBOOM</h3>
-   </div>
-  </div>
+  <div class="sectionhead"><div><div class="eyebrow">PARTICIPANTES</div><h3>Equipe PAÇOCASOLOBOOM</h3></div></div>
   <div class="panel">
-   <p class="muted" style="font-size:12px;margin-top:0">
-    Os participantes são cadastrados pelo administrador. Todos podem acompanhar a classificação por este site.
-   </p>
-   <div class="disclaimer">
-    A competição possui quatro vagas. O ranking é compartilhado entre os participantes.
-   </div>
+   <p class="muted" style="font-size:12px;margin-top:0">Os participantes são cadastrados pelo administrador. Todos podem acompanhar a classificação por este site.</p>
+   <div class="disclaimer">A competição possui quatro vagas. O ranking é compartilhado entre os participantes.</div>
   </div>
  </div>
-
  <div>
-  <div class="sectionhead">
-   <div>
-    <div class="eyebrow">ACTIVITY</div>
-    <h3>Últimas alterações</h3>
-   </div>
-  </div>
-  <div class="panel" id="activity">
-   <div class="empty">Carregando atividade...</div>
-  </div>
+  <div class="sectionhead"><div><div class="eyebrow">ACTIVITY</div><h3>Últimas alterações</h3></div></div>
+  <div class="panel" id="activity"><div class="empty">Carregando atividade...</div></div>
  </div>
 </section>
-
-<footer>
- PAÇOCASOLOBOOM · projeto privado entre amigos · versão 0.2
- <div id="lastUpdated" style="margin-top:5px"></div>
-</footer>
-
+<footer>PAÇOCASOLOBOOM · projeto privado entre amigos · versão 0.3<div id="lastUpdated" style="margin-top:5px"></div></footer>
 </main>
 
 <script>
-const tierOrder = {
- IRON:1,
- BRONZE:2,
- SILVER:3,
- GOLD:4,
- PLATINUM:5,
- EMERALD:6,
- DIAMOND:7,
- MASTER:8,
- GRANDMASTER:9,
- CHALLENGER:10
-};
+const tierOrder={IRON:1,BRONZE:2,SILVER:3,GOLD:4,PLATINUM:5,EMERALD:6,DIAMOND:7,MASTER:8,GRANDMASTER:9,CHALLENGER:10};
+const divisionOrder={IV:1,III:2,II:3,I:4};
+let championImages={};
 
-const divisionOrder = {
- IV:1,
- III:2,
- II:3,
- I:4
-};
-
-function esc(value) {
- return String(value ?? '').replace(/[&<>"']/g, char => ({
-  '&':'&amp;',
-  '<':'&lt;',
-  '>':'&gt;',
-  '"':'&quot;',
-  "'":'&#39;'
- }[char]));
+function esc(value){
+ return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 }
-
-function sortPlayers(players) {
- return players.sort((a,b) => {
-  const tier = (tierOrder[b.tier] || 0) - (tierOrder[a.tier] || 0);
-  if (tier) return tier;
-
-  const division = (divisionOrder[b.division] || 0) - (divisionOrder[a.division] || 0);
-  if (division) return division;
-
-  return (b.lp || 0) - (a.lp || 0);
+function sortPlayers(players){
+ return players.sort((a,b)=>{
+  const tier=(tierOrder[b.tier]||0)-(tierOrder[a.tier]||0);
+  if(tier)return tier;
+  const division=(divisionOrder[b.division]||0)-(divisionOrder[a.division]||0);
+  if(division)return division;
+  return (b.lp||0)-(a.lp||0);
  });
 }
-
-function formatTier(player) {
- if (!player.tier || player.tier === 'UNRANKED') {
-  return '<div class="tier muted">Unranked<small>Sem classificação</small></div>';
- }
-
- return `
-  <div class="tier">
-   ${esc(player.tier)}
-   <small>${esc(player.division || '')}</small>
-   <small class="lp">${Number(player.lp || 0)} LP</small>
-  </div>
- `;
+function formatTier(player){
+ if(!player.tier||player.tier==='UNRANKED')return '<div class="tier muted">Unranked<small>Sem classificação</small></div>';
+ return `<div class="tier">${esc(player.tier)}<small>${esc(player.division||'')}</small><small class="lp">${Number(player.lp||0)} LP</small></div>`;
 }
-
-async function loadPlayers() {
- const root = document.getElementById('players');
- const activity = document.getElementById('activity');
- const status = document.getElementById('connectionStatus');
- const button = document.getElementById('refreshButton');
-
- button.disabled = true;
- button.textContent = 'Carregando...';
-
- try {
-  const response = await fetch('/api/players', {
-   cache: 'no-store'
+function championMarkup(champions){
+ if(!Array.isArray(champions)||!champions.length)return '<span class="muted" style="font-size:11px">Sem dados ainda</span>';
+ return champions.slice(0,3).map(champ=>{
+  const name=String(champ.champion_name||'');
+  const image=championImages[name];
+  const portrait=image
+   ? `<img src="${esc(image)}" alt="${esc(name)}" loading="lazy" title="${esc(name)}">`
+   : `<div class="champ-fallback" title="${esc(name)}">${esc(name.slice(0,2).toUpperCase())}</div>`;
+  return `<div class="champ">${portrait}<span title="${esc(name)}">${esc(name)}</span></div>`;
+ }).join('');
+}
+async function loadChampionImages(){
+ try{
+  const versions=await fetch('https://ddragon.leagueoflegends.com/api/versions.json',{cache:'force-cache'}).then(r=>r.json());
+  const version=versions[0];
+  const data=await fetch(`https://ddragon.leagueoflegends.com/cdn/${version}/data/pt_BR/champion.json`,{cache:'force-cache'}).then(r=>r.json());
+  championImages={};
+  Object.values(data.data).forEach(champ=>{
+   championImages[champ.name]=`https://ddragon.leagueoflegends.com/cdn/${version}/img/champion/${champ.image.full}`;
   });
-
-  if (!response.ok) {
-   throw new Error('Erro HTTP ' + response.status);
-  }
-
-  const players = sortPlayers(await response.json());
-
-  document.getElementById('playerCount').textContent = `${players.length}/4`;
-
-  const available = Math.max(0, 4 - players.length);
-  document.getElementById('slotCount').textContent =
-   `${available} ${available === 1 ? 'vaga disponível' : 'vagas disponíveis'}`;
-
-  if (!players.length) {
-   root.innerHTML = '<div class="empty">Ainda não há participantes cadastrados.</div>';
-   activity.innerHTML = '<div class="empty">Nenhuma atividade registrada.</div>';
-  } else {
-   root.innerHTML = players.map((p,index) => `
-    <div class="player">
-     <div class="ranknum">${String(index + 1).padStart(2,'0')}</div>
-     <div class="who">
-      <div class="avatar">${esc((p.game_name || '?').slice(0,1).toUpperCase())}</div>
-      <div>
-       <b>${esc(p.game_name)}</b>
-       <small>#${esc(p.tag_line)}</small>
-      </div>
-     </div>
-     ${formatTier(p)}
-     <div class="wins">${Number(p.wins || 0)}</div>
-     <div class="losses">${Number(p.losses || 0)}</div>
-    </div>
-   `).join('');
-
-   activity.innerHTML = players.map(p => `
-    <div class="feeditem">
-     <span>
-      <b>${esc(p.game_name)}#${esc(p.tag_line)}</b><br>
-      <small>${esc(p.tier || 'UNRANKED')} ${esc(p.division || '')} · ${Number(p.lp || 0)} LP</small>
-     </span>
-     <small>${p.updated_at ? new Date(p.updated_at).toLocaleString('pt-BR') : 'Sem data'}</small>
-    </div>
-   `).join('');
-  }
-
-  status.textContent = '● CONECTADO AO BANCO';
-  status.style.borderColor = '#34534f';
-  status.style.background = '#102421';
-  status.style.color = '#8de0c9';
-
-  document.getElementById('lastUpdated').textContent =
-   'Última consulta: ' + new Date().toLocaleTimeString('pt-BR');
-
- } catch(error) {
-  console.error(error);
-
-  root.innerHTML = `
-   <div class="empty">
-    Não foi possível carregar o ranking.<br>
-    Erro: ${esc(error.message)}
-   </div>
-  `;
-
-  status.textContent = '● ERRO DE CONEXÃO';
-  status.style.borderColor = '#75404a';
-  status.style.background = '#2b151c';
-  status.style.color = '#f17b83';
-
- } finally {
-  button.disabled = false;
-  button.textContent = '↻ Atualizar';
- }
+ }catch(error){console.warn('Não foi possível carregar os retratos dos campeões:',error);}
 }
-
+async function loadPlayers(){
+ const root=document.getElementById('players');
+ const activity=document.getElementById('activity');
+ const status=document.getElementById('connectionStatus');
+ const button=document.getElementById('refreshButton');
+ button.disabled=true;button.textContent='Carregando...';
+ try{
+  await loadChampionImages();
+  const response=await fetch('/api/players',{cache:'no-store'});
+  if(!response.ok)throw new Error('Erro HTTP '+response.status);
+  const players=sortPlayers(await response.json());
+  document.getElementById('playerCount').textContent=`${players.length}/4`;
+  const available=Math.max(0,4-players.length);
+  document.getElementById('slotCount').textContent=`${available} ${available===1?'vaga disponível':'vagas disponíveis'}`;
+  if(!players.length){
+   root.innerHTML='<div class="empty">Ainda não há participantes cadastrados.</div>';
+   activity.innerHTML='<div class="empty">Nenhuma atividade registrada.</div>';
+  }else{
+   root.innerHTML=players.map((p,index)=>{
+    const wins=Number(p.wins||0),losses=Number(p.losses||0),total=wins+losses;
+    const winrate=total?((wins/total)*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'—';
+    return `<div class="player">
+     <div class="ranknum">${String(index+1).padStart(2,'0')}</div>
+     <div class="who"><div class="avatar">${esc((p.game_name||'?').slice(0,1).toUpperCase())}</div><div><b>${esc(p.game_name)}</b><small>#${esc(p.tag_line)}</small></div></div>
+     ${formatTier(p)}
+     <div class="champions">${championMarkup(p.champions)}</div>
+     <div class="winrate">${winrate}</div>
+     <div class="wins">${wins}</div><div class="losses">${losses}</div>
+    </div>`;
+   }).join('');
+   activity.innerHTML=players.map(p=>`
+    <div class="feeditem"><span><b>${esc(p.game_name)}#${esc(p.tag_line)}</b><br><small>${esc(p.tier||'UNRANKED')} ${esc(p.division||'')} · ${Number(p.lp||0)} LP</small></span>
+    <small>${p.updated_at?new Date(p.updated_at).toLocaleString('pt-BR'):'Sem data'}</small></div>
+   `).join('');
+  }
+  status.textContent='● CONECTADO AO BANCO';status.style.borderColor='#34534f';status.style.background='#102421';status.style.color='#8de0c9';
+  document.getElementById('lastUpdated').textContent='Última consulta: '+new Date().toLocaleTimeString('pt-BR');
+ }catch(error){
+  console.error(error);
+  root.innerHTML=`<div class="empty">Não foi possível carregar o ranking.<br>Erro: ${esc(error.message)}</div>`;
+  status.textContent='● ERRO DE CONEXÃO';status.style.borderColor='#75404a';status.style.background='#2b151c';status.style.color='#f17b83';
+ }finally{button.disabled=false;button.textContent='↻ Atualizar';}
+}
 loadPlayers();
-setInterval(loadPlayers, 60000);
+setInterval(loadPlayers,60000);
 </script>
-
 </body>
 </html>
