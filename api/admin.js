@@ -31,9 +31,16 @@ export default async function handler(req,res){
     const entries=await riot(`https://br1.api.riotgames.com/lol/league/v4/entries/by-puuid/${encodeURIComponent(a.puuid)}`,c.riot);
     const solo=(entries||[]).find(x=>x.queueType==="RANKED_SOLO_5x5");
     const p={game_name:a.gameName||gameName,tag_line:a.tagLine||tagLine,puuid:a.puuid,tier:solo?.tier||"UNRANKED",division:solo?.rank||null,lp:solo?.leaguePoints||0,wins:solo?.wins||0,losses:solo?.losses||0,updated_at:new Date().toISOString()};
-    const out=await sb(c,"players?on_conflict=game_name,tag_line&select=id,game_name,tag_line,tier,division,lp,wins,losses,avatar_url",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify(p)});
+    const out=await sb(c,"players?on_conflict=game_name,tag_line&select=id,game_name,tag_line,tier,division,lp,wins,losses,avatar_url,lane",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify(p)});
     return json(res,200,{success:true,player:out[0]||p});
    }catch(e){return json(res,400,{error:e.message});}
+  }
+  if(b.action==="set_lane"){
+   const id=String(b.playerId||""),lane=String(b.lane||"").toUpperCase();
+   const allowed=["TOP","JUNGLE","MID","ADC","SUPPORT"];
+   if(!/^[0-9a-f-]{36}$/i.test(id))return json(res,400,{error:"Participante inválido."});
+   if(lane!==""&&!allowed.includes(lane))return json(res,400,{error:"Função inválida."});
+   try{await sb(c,`players?id=eq.${encodeURIComponent(id)}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({lane:lane||null})});return json(res,200,{success:true});}catch(e){return json(res,500,{error:e.message});}
   }
   if(b.action==="avatar"){
    const id=String(b.playerId||""),m=String(b.dataUrl||"").match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
@@ -56,7 +63,7 @@ export default async function handler(req,res){
  }
  if(req.method==="GET"){
   if(!auth(req,c.secret))return json(res,401,{error:"Acesso não autorizado."});
-  try{return json(res,200,{players:await sb(c,"players?select=id,game_name,tag_line,tier,division,lp,wins,losses,updated_at,avatar_url&order=created_at.asc")});}catch(e){return json(res,500,{error:e.message});}
+  try{return json(res,200,{players:await sb(c,"players?select=id,game_name,tag_line,tier,division,lp,wins,losses,updated_at,avatar_url,lane&order=created_at.asc")});}catch(e){return json(res,500,{error:e.message});}
  }
  if(req.method==="DELETE"){
   if(!auth(req,c.secret))return json(res,401,{error:"Acesso não autorizado."});

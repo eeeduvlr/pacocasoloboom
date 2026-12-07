@@ -6,7 +6,7 @@ export default async function handler(req, res) {
   const headers = { apikey: key, Authorization: `Bearer ${key}` };
   try {
     const [pr, cr] = await Promise.all([
-      fetch(`${url}/rest/v1/players?select=id,game_name,tag_line,tier,division,lp,wins,losses,updated_at,avatar_url&order=created_at.asc`, { headers, cache: "no-store" }),
+      fetch(`${url}/rest/v1/players?select=id,game_name,tag_line,tier,division,lp,wins,losses,updated_at,avatar_url,lane&order=created_at.asc`, { headers, cache: "no-store" }),
       fetch(`${url}/rest/v1/player_champions?select=player_id,champion_id,champion_name,games&order=games.desc`, { headers, cache: "no-store" })
     ]);
     const pt = await pr.text(), ct = await cr.text();
