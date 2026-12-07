@@ -1,5 +1,5 @@
 
-const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 export default async function handler(req, res) {
   if (req.method !== "GET") {
@@ -21,32 +21,41 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: "Não autorizado" });
   }
 
-  const headers = {
+  const dbHeaders = {
     apikey: supabaseKey,
     Authorization: `Bearer ${supabaseKey}`,
     "Content-Type": "application/json"
   };
 
-  const db = async (path, options = {}) => {
-    const response = await fetch(`${supabaseUrl}/rest/v1/${path}`, {
-      ...options,
-      headers: { ...headers, ...options.headers }
-    });
+  async function db(path, options = {}) {
+    const response = await fetch(
+      `${supabaseUrl}/rest/v1/${path}`,
+      {
+        ...options,
+        headers: {
+          ...dbHeaders,
+          ...options.headers
+        },
+        cache: "no-store"
+      }
+    );
 
     const text = await response.text();
 
     if (!response.ok) {
-      throw new Error(`Supabase: ${text}`);
+      throw new Error(`Supabase ${response.status}: ${text}`);
     }
 
     return text ? JSON.parse(text) : null;
-  };
+  }
 
-  const riot = async (url) => {
+  async function riot(url) {
     await sleep(250);
 
     const response = await fetch(url, {
-      headers: { "X-Riot-Token": riotKey },
+      headers: {
+        "X-Riot-Token": riotKey
+      },
       cache: "no-store"
     });
 
@@ -56,22 +65,28 @@ export default async function handler(req, res) {
     }
 
     return response.json();
-  };
+  }
 
   try {
     const players = await db(
-      "players?select=id,game_name,tag_line,puuid"
+      "players?select=id,game_name,tag_line"
     );
 
     const versions = await fetch(
       "https://ddragon.leagueoflegends.com/api/versions.json"
-    ).then(r => r.json());
+    ).then(r => {
+      if (!r.ok) throw new Error("Não foi possível consultar Data Dragon");
+      return r.json();
+    });
 
     const version = versions[0];
 
     const championData = await fetch(
       `https://ddragon.leagueoflegends.com/cdn/${version}/data/en_US/champion.json`
-    ).then(r => r.json());
+    ).then(r => {
+      if (!r.ok) throw new Error("Não foi possível carregar os campeões");
+      return r.json();
+    });
 
     const championById = {};
 
@@ -82,14 +97,33 @@ export default async function handler(req, res) {
     const results = [];
 
     for (const player of players) {
+      const riotId = `${player.game_name}#${player.tag_line}`;
+
       try {
-        if (!player.puuid) {
-          throw new Error("Jogador sem PUUID cadastrado");
+        // 1. Busca o PUUID atualizado usando o Riot ID
+        const account = await riot(
+          `https://americas.api.riotgames.com/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(player.game_name)}/${encodeURIComponent(player.tag_line)}`
+        );
+
+        if (!account.puuid) {
+          throw new Error("A Riot não retornou um PUUID para essa conta");
         }
 
-        // Atualiza o elo e o histórico da conta
+        const puuid = account.puuid;
+
+        // 2. Atualiza o PUUID no Supabase
+        await db(
+          `players?id=eq.${player.id}`,
+          {
+            method: "PATCH",
+            headers: { Prefer: "return=minimal" },
+            body: JSON.stringify({ puuid })
+          }
+        );
+
+        // 3. Consulta o elo Solo/Duo
         const leagueEntries = await riot(
-          `https://br1.api.riotgames.com/lol/league/v4/entries/by-puuid/${encodeURIComponent(player.puuid)}`
+          `https://br1.api.riotgames.com/lol/league/v4/entries/by-puuid/${encodeURIComponent(puuid)}`
         );
 
         const solo = leagueEntries.find(
@@ -98,7 +132,7 @@ export default async function handler(req, res) {
 
         if (solo) {
           await db(
-            "players?id=eq." + player.id,
+            `players?id=eq.${player.id}`,
             {
               method: "PATCH",
               headers: { Prefer: "return=minimal" },
@@ -127,20 +161,20 @@ export default async function handler(req, res) {
           });
         }
 
-        // Busca as últimas 20 partidas ranqueadas Solo/Duo
+        // 4. Busca as últimas 20 partidas Solo/Duo
         const matchIds = await riot(
-          `https://americas.api.riotgames.com/lol/match/v5/matches/by-puuid/${encodeURIComponent(player.puuid)}/ids?start=0&count=20&queue=420`
+          `https://americas.api.riotgames.com/lol/match/v5/matches/by-puuid/${encodeURIComponent(puuid)}/ids?start=0&count=20&queue=420`
         );
 
         const counts = {};
 
         for (const matchId of matchIds) {
           const match = await riot(
-            `https://americas.api.riotgames.com/lol/match/v5/matches/${matchId}`
+            `https://americas.api.riotgames.com/lol/match/v5/matches/${encodeURIComponent(matchId)}`
           );
 
           const participant = match.info.participants.find(
-            p => p.puuid === player.puuid
+            p => p.puuid === puuid
           );
 
           if (!participant) continue;
@@ -157,18 +191,21 @@ export default async function handler(req, res) {
             };
           }
 
-          counts[championId].games += 1;
+          counts[championId].games++;
 
           if (participant.win) {
-            counts[championId].wins += 1;
+            counts[championId].wins++;
           }
         }
 
+        // 5. Seleciona os três campeões mais utilizados
         const topThree = Object.values(counts)
-          .sort((a, b) => b.games - a.games)
+          .sort((a, b) =>
+            b.games - a.games || a.champion_id - b.champion_id
+          )
           .slice(0, 3);
 
-        // Substitui os campeões antigos pelos dados atualizados
+        // 6. Substitui os campeões antigos
         await db(
           `player_champions?player_id=eq.${player.id}`,
           { method: "DELETE" }
@@ -189,24 +226,33 @@ export default async function handler(req, res) {
         }
 
         results.push({
-          player: `${player.game_name}#${player.tag_line}`,
-          matches_checked: matchIds.length,
-          top_champions: topThree.map(c => c.champion_name),
-          success: true
+          player: riotId,
+          success: true,
+          ranked_matches_found: matchIds.length,
+          top_champions: topThree.map(c => ({
+            name: c.champion_name,
+            games: c.games
+          })),
+          rank: solo
+            ? `${solo.tier} ${solo.rank} - ${solo.leaguePoints} LP`
+            : "Sem elo Solo/Duo"
         });
 
       } catch (error) {
         results.push({
-          player: `${player.game_name}#${player.tag_line}`,
+          player: riotId,
           success: false,
           error: error.message
         });
       }
     }
 
+    const successful = results.filter(r => r.success).length;
+
     return res.status(200).json({
-      success: true,
-      updated: results.length,
+      success: successful === results.length,
+      updated: successful,
+      total: results.length,
       results
     });
 
