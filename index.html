@@ -47,7 +47,7 @@ body{margin:0;background:radial-gradient(ellipse at 50% -20%,#202744 0%,var(--bg
 .lane-icon{width:23px;height:23px;flex:0 0 23px;display:grid;place-items:center;color:#aab4c9;opacity:.95}
 .lane-icon svg{width:22px;height:22px;display:block}
 .lane-icon[data-lane="TOP"]{color:#e6bd69}.lane-icon[data-lane="JUNGLE"]{color:#79c99a}.lane-icon[data-lane="MID"]{color:#a99af2}.lane-icon[data-lane="ADC"]{color:#75c9e8}.lane-icon[data-lane="SUPPORT"]{color:#e69cc5}
-.avatar{width:58px;height:58px;flex:0 0 58px;border-radius:50%;object-fit:cover;object-position:center;overflow:hidden;background:linear-gradient(135deg,#3a3452,#1c293a);display:grid;place-items:center;color:#d9c18d;font-weight:800}
+.avatar{width:72px;height:72px;flex:0 0 72px;border-radius:50%;object-fit:cover;object-position:center;overflow:hidden;background:linear-gradient(135deg,#3a3452,#1c293a);display:grid;place-items:center;color:#d9c18d;font-weight:800}
 .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who small{color:var(--muted);font-size:11px}
 .tier{font-weight:750}
@@ -88,7 +88,7 @@ footer{color:#66718a;font-size:11px;text-align:center;margin-top:28px}
  .player .wins,.player .losses{display:none}
  .player .ranknum{grid-column:1;grid-row:1}
  .player .who{grid-column:2;grid-row:1}
- .player .avatar{width:46px;height:46px;flex-basis:46px}
+ .player .avatar{width:62px;height:62px;flex-basis:62px}
  .player .champ{width:42px}
  .champ img,.champ-fallback{width:34px;height:34px}
  .champ span{font-size:9px}
@@ -100,8 +100,6 @@ footer{color:#66718a;font-size:11px;text-align:center;margin-top:28px}
  .actions{gap:7px}
  .actions span{font-size:10px}
 }
-
-.player .avatar.avatar-raijin{width:88px;height:88px;flex-basis:88px}
 /* PALETA MONOCROMÁTICA L9 */
 :root{--bg:#000;--panel:#080808;--panel2:#111;--line:#333;--text:#fff;--muted:#bdbdbd;--gold:#fff;--cyan:#fff;--red:#fff}
 body{background:#000!important;color:#fff!important}
@@ -246,7 +244,7 @@ async function loadPlayers(){
     const winrate=total?((wins/total)*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'—';
     return `<div class="player">
      <div class="ranknum">${String(index+1).padStart(2,'0')}</div>
-     <div class="who">${p.avatar_url ? `<img class="avatar${String(p.tag_line||"").toLowerCase()==="raijn"?" avatar-raijin":""}" src="${esc(p.avatar_url)}" alt="Foto de ${esc(p.game_name)}">` : `<div class="avatar">${esc((p.game_name||'?').slice(0,1).toUpperCase())}</div>`}${laneMarkup(p.lane)}<div><b>${esc(p.game_name)}</b><small>#${esc(p.tag_line)}</small></div></div>
+     <div class="who">${p.avatar_url ? `<img class="avatar" src="${esc(p.avatar_url)}" alt="Foto de ${esc(p.game_name)}">` : `<div class="avatar">${esc((p.game_name||'?').slice(0,1).toUpperCase())}</div>`}${laneMarkup(p.lane)}<div><b>${esc(p.game_name)}</b><small>#${esc(p.tag_line)}</small></div></div>
      ${formatTier(p)}
      <div class="champions">${championMarkup(p.champions)}</div>
      <div class="winrate">${winrate}</div>
