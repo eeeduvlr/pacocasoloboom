@@ -23,7 +23,7 @@ export default async function handler(req,res){
   if(b.action==="sync"){
    if(!c.cron)return json(res,500,{error:"CRON_SECRET não está configurado na Vercel."});
    try{
-    const host=process.env.VERCEL_URL||req.headers.host;
+    const host=req.headers.host||process.env.VERCEL_URL;
     if(!host)return json(res,500,{error:"Não foi possível identificar o endereço do site."});
     const origin=host.startsWith("http://")||host.startsWith("https://")?host:`https://${host}`;
     const response=await fetch(`${origin.replace(/\/$/,"")}/api/sync`,{headers:{Authorization:`Bearer ${c.cron}`},cache:"no-store"});
