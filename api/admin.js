@@ -26,7 +26,7 @@ export default async function handler(req,res){
     const host=process.env.VERCEL_URL||req.headers.host;
     if(!host)return json(res,500,{error:"Não foi possível identificar o endereço do site."});
     const origin=host.startsWith("http://")||host.startsWith("https://")?host:`https://${host}`;
-    const response=await fetch(`${origin.replace(/\\/$/,"")}/api/sync`,{headers:{Authorization:`Bearer ${c.cron}`},cache:"no-store"});
+    const response=await fetch(`${origin.replace(/\/$/,"")}/api/sync`,{headers:{Authorization:`Bearer ${c.cron}`},cache:"no-store"});
     const result=await response.json().catch(()=>({error:"Resposta inválida da sincronização."}));
     return json(res,response.status,result);
    }catch(e){return json(res,500,{error:`Falha ao iniciar sincronização: ${e.message}`});}
