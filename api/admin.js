@@ -8,7 +8,7 @@ function session(s){const p=Buffer.from(JSON.stringify({exp:Math.floor(Date.now(
 function auth(req,s){const t=cookie(req),[p,h]=t.split(".");if(!p||!h||!equal(h,sign(p,s)))return false;try{return JSON.parse(Buffer.from(p,"base64url").toString()).exp>Date.now()/1000;}catch{return false;}}
 function setCookie(res,v,age){res.setHeader("Set-Cookie",`${COOKIE}=${encodeURIComponent(v)}; HttpOnly; Secure; SameSite=Strict; Path=/api; Max-Age=${age}`);}
 async function body(req){if(req.body&&typeof req.body==="object")return req.body;let s="";for await(const c of req)s+=c;try{return JSON.parse(s||"{}");}catch{return {};}}
-function cfg(){const c={url:process.env.SUPABASE_URL?.replace(/\/$/,""),key:process.env.SUPABASE_SERVICE_ROLE_KEY,riot:process.env.RIOT_API_KEY,password:process.env.ADMIN_PASSWORD,secret:process.env.ADMIN_SESSION_SECRET,cron:process.env.CRON_SECRET};if(Object.values(c).some(x=>!x)||c.secret.length<32)throw Error("Verifique as variáveis do Supabase, Riot e administrador na Vercel.");return c;}
+function cfg(){const c={url:process.env.SUPABASE_URL?.replace(/\/$/,""),key:process.env.SUPABASE_SERVICE_ROLE_KEY,riot:process.env.RIOT_API_KEY,password:process.env.ADMIN_PASSWORD,secret:process.env.ADMIN_SESSION_SECRET,cron:process.env.CRON_SECRET};if(!c.url||!c.key||!c.riot||!c.password||!c.secret||c.secret.length<32)throw Error("Verifique as variáveis do Supabase, Riot e administrador na Vercel.");return c;}
 async function sb(c,path,opt={}){const r=await fetch(`${c.url}/rest/v1/${path}`,{...opt,headers:{apikey:c.key,Authorization:`Bearer ${c.key}`,"Content-Type":"application/json",...(opt.headers||{})}});const t=await r.text();if(!r.ok)throw Error(`Supabase (${r.status}): ${t}`);return t?JSON.parse(t):[];}
 async function store(c,path,opt={}){const r=await fetch(`${c.url}/storage/v1/${path}`,{...opt,headers:{apikey:c.key,Authorization:`Bearer ${c.key}`,...(opt.headers||{})}});const t=await r.text();if(!r.ok)throw Error(`Supabase Storage (${r.status}): ${t}`);return t?JSON.parse(t):{};}
 async function riot(url,key){const r=await fetch(url,{headers:{"X-Riot-Token":key},cache:"no-store"}),t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).status?.message||t;}catch{}throw Error(`Riot API (${r.status}): ${m}`);}return t?JSON.parse(t):null;}
@@ -21,6 +21,7 @@ export default async function handler(req,res){
   if(b.action==="logout"){setCookie(res,"",0);return json(res,200,{success:true});}
   if(!auth(req,c.secret))return json(res,401,{error:"Acesso não autorizado. Entre novamente."});
   if(b.action==="sync"){
+   if(!c.cron)return json(res,500,{error:"CRON_SECRET não está configurado na Vercel."});
    try{
     const host=process.env.VERCEL_URL||req.headers.host;
     if(!host)return json(res,500,{error:"Não foi possível identificar o endereço do site."});
