@@ -71,6 +71,7 @@ body{margin:0;background:radial-gradient(ellipse at 50% -20%,#202744 0%,var(--bg
 .refresh{border:1px solid #48536b;background:#20283a;color:#eef2fb;border-radius:10px;padding:9px 13px;font-weight:700;cursor:pointer}
 .refresh:hover{filter:brightness(1.15)}
 .refresh:disabled{opacity:.6;cursor:wait}
+#accountTypeButton{min-width:88px}
 .actions{display:flex;align-items:center;gap:12px}
 footer{color:#66718a;font-size:11px;text-align:center;margin-top:28px}
 @media(max-width:900px){
@@ -153,7 +154,7 @@ button{filter:grayscale(1)}
 <style>.members-section{margin:30px 0}.member-card{display:flex;align-items:center;gap:20px;max-width:520px;padding:14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(24,30,47,.96),rgba(15,19,31,.98));text-decoration:none;color:var(--text);transition:transform .18s,border-color .18s}.member-card:hover{transform:translateY(-3px);border-color:#806b42}.member-card img{width:112px;height:135px;object-fit:cover;object-position:center 30%;border-radius:11px}.member-copy h3{margin:5px 0;font-size:24px}.member-copy p{color:var(--muted);margin:0 0 13px}.member-copy>span{font-size:12px;color:var(--gold);font-weight:800}@media(max-width:520px){.member-card img{width:94px;height:118px}.member-copy h3{font-size:20px}}</style>
 <div class="sectionhead">
  <div><div class="eyebrow">LEADERBOARD</div><h3>Classificação geral</h3></div>
- <div class="actions"><span id="slotCount">4 vagas disponíveis</span><button class="refresh" id="refreshButton" onclick="loadPlayers()">↻ Atualizar</button></div>
+ <div class="actions"><button class="refresh" id="accountTypeButton" type="button" onclick="toggleAccountType()">Mains</button><span id="slotCount">4 vagas disponíveis</span><button class="refresh" id="refreshButton" onclick="loadPlayers()">↻ Atualizar</button></div>
 </div>
 
 <section class="panel board">
@@ -223,6 +224,13 @@ function championMarkup(champions){
   return `<div class="champ">${portrait}<span title="${esc(name)}">${esc(name)}</span></div>`;
  }).join('');
 }
+let activeAccountType='smurf';
+function toggleAccountType(){
+ activeAccountType=activeAccountType==='smurf'?'main':'smurf';
+ const b=document.getElementById('accountTypeButton');
+ b.textContent=activeAccountType==='smurf'?'Mains':'Smurfs';
+ loadPlayers();
+}
 async function loadPlayers(){
  const root=document.getElementById('players');
  const activity=document.getElementById('activity');
@@ -232,12 +240,15 @@ async function loadPlayers(){
  try{
   const response=await fetch('/api/players',{cache:'no-store'});
   if(!response.ok)throw new Error('Erro HTTP '+response.status);
-  const players=sortPlayers(await response.json());
+  const allPlayers=await response.json();
+  const players=sortPlayers(allPlayers.filter(p=>(p.account_type||'smurf')===activeAccountType));
   document.getElementById('playerCount').textContent=`${players.length}/4`;
   const available=Math.max(0,4-players.length);
   document.getElementById('slotCount').textContent=`${available} ${available===1?'vaga disponível':'vagas disponíveis'}`;
   if(!players.length){
-   root.innerHTML='<div class="empty">Ainda não há participantes cadastrados.</div>';
+   root.innerHTML=activeAccountType==='main'
+    ? '<div class="empty">Ainda não há contas main cadastradas.</div>'
+    : '<div class="empty">Ainda não há contas smurf cadastradas.</div>';
    activity.innerHTML='<div class="empty">Nenhuma atividade registrada.</div>';
   }else{
    root.innerHTML=players.map((p,index)=>{
