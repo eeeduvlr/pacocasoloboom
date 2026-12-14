@@ -135,7 +135,7 @@ button{filter:grayscale(1)}
   <h2>QUEM VAI<br><span style="color:var(--gold)">CHEGAR MAIS LONGE?</span></h2>
   <p>Quatro contas. Uma corrida até o topo. Acompanhe a escalada ranqueada dos participantes.</p>
   <div class="stats">
-   <div class="stat"><b id="playerCount">0/4</b><span>JOGADORES</span></div>
+   <div class="stat"><b id="playerCount">0</b><span>CONTAS</span></div>
    <div class="stat"><b>SOLO/DUO</b><span>FILA VÁLIDA</span></div>
    <div class="stat"><b>∞</b><span>SEM PRAZO</span></div>
   </div>
@@ -155,7 +155,7 @@ button{filter:grayscale(1)}
 <style>.members-section{margin:30px 0}.member-card{display:flex;align-items:center;gap:20px;max-width:520px;padding:14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(24,30,47,.96),rgba(15,19,31,.98));text-decoration:none;color:var(--text);transition:transform .18s,border-color .18s}.member-card:hover{transform:translateY(-3px);border-color:#806b42}.member-card img{width:112px;height:135px;object-fit:cover;object-position:center 30%;border-radius:11px}.member-copy h3{margin:5px 0;font-size:24px}.member-copy p{color:var(--muted);margin:0 0 13px}.member-copy>span{font-size:12px;color:var(--gold);font-weight:800}@media(max-width:520px){.member-card img{width:94px;height:118px}.member-copy h3{font-size:20px}}</style>
 <div class="sectionhead">
  <div><div class="eyebrow">LEADERBOARD</div><h3>Classificação geral</h3></div>
- <div class="actions"><button class="refresh" id="accountTypeButton" type="button" onclick="toggleAccountType()">Mains</button><span id="slotCount">4 vagas disponíveis</span><button class="refresh" id="refreshButton" onclick="loadPlayers()">↻ Atualizar</button></div>
+ <div class="actions"><button class="refresh" id="accountTypeButton" type="button" onclick="toggleAccountType()">Mains</button><button class="refresh" id="refreshButton" onclick="loadPlayers()">↻ Atualizar</button></div>
 </div>
 
 <section class="panel board">
@@ -170,7 +170,7 @@ button{filter:grayscale(1)}
   <div class="sectionhead"><div><div class="eyebrow">PARTICIPANTES</div><h3>Equipe L9 PIRACICABA</h3></div></div>
   <div class="panel">
    <p class="muted" style="font-size:12px;margin-top:0">Os participantes são cadastrados pelo administrador. Todos podem acompanhar a classificação por este site.</p>
-   <div class="disclaimer">A competição possui quatro vagas. O ranking é compartilhado entre os participantes.</div>
+   <div class="disclaimer">O ranking reúne as contas cadastradas da L9 Piracicaba.</div>
   </div>
  </div>
  <div>
@@ -244,10 +244,7 @@ async function loadPlayers(){
   if(!response.ok)throw new Error('Erro HTTP '+response.status);
   const allPlayers=await response.json();
   const players=sortPlayers(allPlayers.filter(p=>(p.account_type||'smurf')===activeAccountType));
-  document.getElementById('playerCount').textContent=`${allPlayers.length}/4`;
-  const smurfCount=allPlayers.filter(p=>(p.account_type||'smurf')==='smurf').length;
-  const available=Math.max(0,4-smurfCount);
-  document.getElementById('slotCount').textContent=`${available} ${available===1?'vaga disponível':'vagas disponíveis'}`;
+  document.getElementById('playerCount').textContent=String(allPlayers.length);
   if(!players.length){
    root.innerHTML=activeAccountType==='main'
     ? '<div class="empty">Ainda não há contas main cadastradas.</div>'
