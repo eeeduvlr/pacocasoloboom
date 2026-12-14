@@ -16,3 +16,7 @@ begin
   end if;
 end
 $$;
+
+alter table public.players
+  add column if not exists target_tier text,
+  add column if not exists target_division text;
