@@ -55,6 +55,18 @@ export default async function handler(req,res){
    if(!["main","smurf"].includes(accountType))return json(res,400,{error:"Tipo de conta inválido."});
    try{await sb(c,`players?id=eq.${encodeURIComponent(id)}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({account_type:accountType})});return json(res,200,{success:true});}catch(e){return json(res,500,{error:e.message});}
   }
+  if(b.action==="set_goal"){
+   const id=String(b.playerId||""),goal=String(b.goal||"");
+   if(!/^[0-9a-f-]{36}$/i.test(id))return json(res,400,{error:"Participante inválido."});
+   let target={target_tier:null,target_division:null};
+   if(goal){
+    const [tier,division]=goal.split(":");
+    const tiers=["IRON","BRONZE","SILVER","GOLD","PLATINUM","EMERALD","DIAMOND","MASTER","GRANDMASTER","CHALLENGER"];
+    if(!tiers.includes(tier)||!["IV","III","II","I",""].includes(division)||((tiers.indexOf(tier)<=6)&&!division)||((tiers.indexOf(tier)>6)&&division))return json(res,400,{error:"Meta de elo inválida."});
+    target={target_tier:tier,target_division:division||null};
+   }
+   try{await sb(c,`players?id=eq.${encodeURIComponent(id)}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(target)});return json(res,200,{success:true});}catch(e){return json(res,500,{error:e.message});}
+  }
   if(b.action==="set_lane"){
    const id=String(b.playerId||""),lane=String(b.lane||"").toUpperCase();
    const allowed=["TOP","JUNGLE","MID","ADC","SUPPORT"];
@@ -83,7 +95,7 @@ export default async function handler(req,res){
  }
  if(req.method==="GET"){
   if(!auth(req,c.secret))return json(res,401,{error:"Acesso não autorizado."});
-  try{return json(res,200,{players:await sb(c,"players?select=id,game_name,tag_line,tier,division,lp,wins,losses,updated_at,avatar_url,lane,account_type&order=created_at.asc")});}catch(e){return json(res,500,{error:e.message});}
+  try{return json(res,200,{players:await sb(c,"players?select=id,game_name,tag_line,tier,division,lp,wins,losses,updated_at,avatar_url,lane,account_type,target_tier,target_division&order=created_at.asc")});}catch(e){return json(res,500,{error:e.message});}
  }
  if(req.method==="DELETE"){
   if(!auth(req,c.secret))return json(res,401,{error:"Acesso não autorizado."});
