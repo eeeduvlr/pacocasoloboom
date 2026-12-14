@@ -242,8 +242,8 @@ async function loadPlayers(){
   if(!response.ok)throw new Error('Erro HTTP '+response.status);
   const allPlayers=await response.json();
   const players=sortPlayers(allPlayers.filter(p=>(p.account_type||'smurf')===activeAccountType));
-  document.getElementById('playerCount').textContent=`${players.length}/4`;
-  const available=Math.max(0,4-players.length);
+  document.getElementById('playerCount').textContent=`${allPlayers.length}/4`;
+  const available=Math.max(0,4-allPlayers.length);
   document.getElementById('slotCount').textContent=`${available} ${available===1?'vaga disponível':'vagas disponíveis'}`;
   if(!players.length){
    root.innerHTML=activeAccountType==='main'
