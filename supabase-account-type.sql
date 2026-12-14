@@ -1,7 +1,18 @@
--- Execute uma única vez no SQL Editor do Supabase.
+-- Execute no SQL Editor do Supabase. Pode rodar novamente sem duplicar a coluna/constraint.
 alter table public.players
   add column if not exists account_type text not null default 'smurf';
 
-alter table public.players
-  add constraint players_account_type_check
-  check (account_type in ('main', 'smurf'));
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'players_account_type_check'
+      and conrelid = 'public.players'::regclass
+  ) then
+    alter table public.players
+      add constraint players_account_type_check
+      check (account_type in ('main', 'smurf'));
+  end if;
+end
+$$;
