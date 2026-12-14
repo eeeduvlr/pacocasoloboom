@@ -243,7 +243,8 @@ async function loadPlayers(){
   const allPlayers=await response.json();
   const players=sortPlayers(allPlayers.filter(p=>(p.account_type||'smurf')===activeAccountType));
   document.getElementById('playerCount').textContent=`${allPlayers.length}/4`;
-  const available=Math.max(0,4-allPlayers.length);
+  const smurfCount=allPlayers.filter(p=>(p.account_type||'smurf')==='smurf').length;
+  const available=Math.max(0,4-smurfCount);
   document.getElementById('slotCount').textContent=`${available} ${available===1?'vaga disponível':'vagas disponíveis'}`;
   if(!players.length){
    root.innerHTML=activeAccountType==='main'
