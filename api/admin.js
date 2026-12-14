@@ -35,13 +35,15 @@ export default async function handler(req,res){
    const gameName=String(b.gameName||"").trim(),tagLine=String(b.tagLine||"").trim().replace(/^#/,"");
    if(!gameName||!tagLine)return json(res,400,{error:"Informe o Riot ID e a tag."});
    try{
-    const list=await sb(c,"players?select=id,game_name,tag_line&order=created_at.asc");
-    if(list.length>=4)return json(res,409,{error:"As quatro vagas já estão preenchidas."});
+    const list=await sb(c,"players?select=id,game_name,tag_line,account_type&order=created_at.asc");
+    const accountType=String(b.accountType||"smurf").toLowerCase();
+    if(!["main","smurf"].includes(accountType))return json(res,400,{error:"Tipo de conta inválido."});
+    const smurfCount=list.filter(x=>(x.account_type||"smurf")==="smurf").length;
+    if(accountType==="smurf"&&smurfCount>=4)return json(res,409,{error:"As quatro vagas de contas Smurf do SoloBoom já estão preenchidas."});
     if(list.some(p=>p.game_name.toLowerCase()===gameName.toLowerCase()&&p.tag_line.toLowerCase()===tagLine.toLowerCase()))return json(res,409,{error:"Essa conta já está cadastrada."});
     const a=await riot(`https://americas.api.riotgames.com/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`,c.riot);
     const entries=await riot(`https://br1.api.riotgames.com/lol/league/v4/entries/by-puuid/${encodeURIComponent(a.puuid)}`,c.riot);
     const solo=(entries||[]).find(x=>x.queueType==="RANKED_SOLO_5x5");
-    const accountType=String(b.accountType||"smurf").toLowerCase();if(!["main","smurf"].includes(accountType))return json(res,400,{error:"Tipo de conta inválido."});
     const p={game_name:a.gameName||gameName,tag_line:a.tagLine||tagLine,puuid:a.puuid,account_type:accountType,tier:solo?.tier||"UNRANKED",division:solo?.rank||null,lp:solo?.leaguePoints||0,wins:solo?.wins||0,losses:solo?.losses||0,updated_at:new Date().toISOString()};
     const out=await sb(c,"players?on_conflict=game_name,tag_line&select=id,game_name,tag_line,tier,division,lp,wins,losses,avatar_url,lane",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify(p)});
     return json(res,200,{success:true,player:out[0]||p});
