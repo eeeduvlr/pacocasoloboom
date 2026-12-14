@@ -38,8 +38,6 @@ export default async function handler(req,res){
     const list=await sb(c,"players?select=id,game_name,tag_line,account_type&order=created_at.asc");
     const accountType=String(b.accountType||"smurf").toLowerCase();
     if(!["main","smurf"].includes(accountType))return json(res,400,{error:"Tipo de conta inválido."});
-    const smurfCount=list.filter(x=>(x.account_type||"smurf")==="smurf").length;
-    if(accountType==="smurf"&&smurfCount>=4)return json(res,409,{error:"As quatro vagas de contas Smurf do SoloBoom já estão preenchidas."});
     if(list.some(p=>p.game_name.toLowerCase()===gameName.toLowerCase()&&p.tag_line.toLowerCase()===tagLine.toLowerCase()))return json(res,409,{error:"Essa conta já está cadastrada."});
     const a=await riot(`https://americas.api.riotgames.com/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`,c.riot);
     const entries=await riot(`https://br1.api.riotgames.com/lol/league/v4/entries/by-puuid/${encodeURIComponent(a.puuid)}`,c.riot);
