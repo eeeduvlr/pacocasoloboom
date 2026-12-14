@@ -141,7 +141,7 @@ async function playCurrent(){
  try{await audio.play();setPower(true);document.getElementById('playState').textContent='NOW PLAYING';updateTrack();}
  catch(e){setPower(false);notify('Não foi possível reproduzir essa faixa. Confira o arquivo de áudio.');}
 }
-power.addEventListener('click',()=>{if(powered){setPower(false);}else{playCurrent();if(!tracks.length)setPower(true);}});
+power.addEventListener('click',()=>{if(powered){setPower(false);}else if(!tracks.length){setPower(false);document.getElementById('displayState').textContent='NO AUDIO';notify('A interface está pronta. Envie as músicas em MP3 para ativar a transmissão.');}else{playCurrent();}});
 document.getElementById('prev').addEventListener('click',()=>{if(!tracks.length){notify('Adicione faixas MP3 na pasta /music.');return;}current=(current-1+tracks.length)%tracks.length;updateTrack();if(powered)playCurrent();});
 document.getElementById('next').addEventListener('click',()=>{if(!tracks.length){notify('Adicione faixas MP3 na pasta /music.');return;}current=(current+1)%tracks.length;updateTrack();if(powered)playCurrent();});
 document.getElementById('volume').addEventListener('input',e=>{audio.volume=Number(e.target.value);document.getElementById('volumeValue').textContent=Math.round(Number(e.target.value)*100)+'%';});
