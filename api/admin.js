@@ -41,10 +41,17 @@ export default async function handler(req,res){
     const a=await riot(`https://americas.api.riotgames.com/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`,c.riot);
     const entries=await riot(`https://br1.api.riotgames.com/lol/league/v4/entries/by-puuid/${encodeURIComponent(a.puuid)}`,c.riot);
     const solo=(entries||[]).find(x=>x.queueType==="RANKED_SOLO_5x5");
-    const p={game_name:a.gameName||gameName,tag_line:a.tagLine||tagLine,puuid:a.puuid,tier:solo?.tier||"UNRANKED",division:solo?.rank||null,lp:solo?.leaguePoints||0,wins:solo?.wins||0,losses:solo?.losses||0,updated_at:new Date().toISOString()};
+    const accountType=String(b.accountType||"smurf").toLowerCase();if(!["main","smurf"].includes(accountType))return json(res,400,{error:"Tipo de conta inválido."});
+    const p={game_name:a.gameName||gameName,tag_line:a.tagLine||tagLine,puuid:a.puuid,account_type:accountType,tier:solo?.tier||"UNRANKED",division:solo?.rank||null,lp:solo?.leaguePoints||0,wins:solo?.wins||0,losses:solo?.losses||0,updated_at:new Date().toISOString()};
     const out=await sb(c,"players?on_conflict=game_name,tag_line&select=id,game_name,tag_line,tier,division,lp,wins,losses,avatar_url,lane",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify(p)});
     return json(res,200,{success:true,player:out[0]||p});
    }catch(e){return json(res,400,{error:e.message});}
+  }
+  if(b.action==="set_account_type"){
+   const id=String(b.playerId||""),accountType=String(b.accountType||"").toLowerCase();
+   if(!/^[0-9a-f-]{36}$/i.test(id))return json(res,400,{error:"Participante inválido."});
+   if(!["main","smurf"].includes(accountType))return json(res,400,{error:"Tipo de conta inválido."});
+   try{await sb(c,`players?id=eq.${encodeURIComponent(id)}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({account_type:accountType})});return json(res,200,{success:true});}catch(e){return json(res,500,{error:e.message});}
   }
   if(b.action==="set_lane"){
    const id=String(b.playerId||""),lane=String(b.lane||"").toUpperCase();
@@ -74,7 +81,7 @@ export default async function handler(req,res){
  }
  if(req.method==="GET"){
   if(!auth(req,c.secret))return json(res,401,{error:"Acesso não autorizado."});
-  try{return json(res,200,{players:await sb(c,"players?select=id,game_name,tag_line,tier,division,lp,wins,losses,updated_at,avatar_url,lane&order=created_at.asc")});}catch(e){return json(res,500,{error:e.message});}
+  try{return json(res,200,{players:await sb(c,"players?select=id,game_name,tag_line,tier,division,lp,wins,losses,updated_at,avatar_url,lane,account_type&order=created_at.asc")});}catch(e){return json(res,500,{error:e.message});}
  }
  if(req.method==="DELETE"){
   if(!auth(req,c.secret))return json(res,401,{error:"Acesso não autorizado."});
