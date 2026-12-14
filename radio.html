@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050505">
+<title>L9 RADIO — Piracicaba</title>
+<style>
+:root{color-scheme:dark;--black:#050505;--panel:#101010;--line:#414141;--white:#f5f5f5;--muted:#929292}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 42%,#242424 0,#0a0a0a 42%,#000 78%);color:var(--white);font-family:Arial,Helvetica,sans-serif;overflow-x:hidden}
+a{color:inherit}
+.page{max-width:1440px;margin:auto;padding:26px 34px 30px;min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:13px;text-decoration:none}
+.brand img{width:48px;height:48px;object-fit:cover;border-radius:50%;border:1px solid #666;filter:grayscale(1)}
+.brand strong{display:block;letter-spacing:.17em;font-size:14px}
+.brand small{display:block;color:#999;letter-spacing:.25em;font-size:9px;margin-top:5px}
+.topright{display:flex;align-items:center;gap:20px;color:#aaa;font:700 10px monospace;letter-spacing:.16em}
+.topright a{text-decoration:none;color:#eee}
+.topright a:hover{text-decoration:underline}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:38px 0 26px}
+.rig{width:min(1260px,100%);display:grid;grid-template-columns:minmax(180px,260px) minmax(420px,1fr) minmax(180px,260px);align-items:end;gap:28px;position:relative}
+.speaker{height:390px;position:relative;border:1px solid #575757;border-radius:7px 7px 4px 4px;background:linear-gradient(110deg,#090909,#262626 16%,#090909 30%,#181818 68%,#050505);box-shadow:inset 0 0 0 5px #090909,inset 0 0 35px #000,0 24px 45px #000;overflow:hidden;transform:perspective(600px) rotateY(5deg)}
+.speaker.right{transform:perspective(600px) rotateY(-5deg)}
+.speaker:before{content:"L9";position:absolute;top:13px;left:0;right:0;text-align:center;font:900 19px Georgia;color:#777;letter-spacing:.18em;text-shadow:0 2px #000}
+.driver{position:absolute;left:50%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 50% 45%,#050505 0 19%,#292929 20% 24%,#777 25% 27%,#171717 29% 41%,#666 42% 44%,#111 46% 53%,#555 54% 57%,#090909 60% 100%);box-shadow:0 6px 16px #000,inset 0 0 10px #000}
+.driver.big{width:174px;height:174px;bottom:30px}
+.driver.small{width:108px;height:108px;top:76px}
+.driver:after{content:"";position:absolute;inset:8px;border:1px solid #888;border-radius:50%;opacity:.5}
+.speaker .port{position:absolute;bottom:10px;left:13px;width:23px;height:23px;border-radius:50%;background:radial-gradient(circle,#000 35%,#555 37%,#111 70%)}
+.speaker .port:last-child{left:auto;right:13px}
+.deck-wrap{position:relative;z-index:2;padding-bottom:22px}
+.deck{position:relative;min-height:320px;border:1px solid #686868;border-radius:8px;background:linear-gradient(165deg,#303030 0,#111 12%,#070707 45%,#1b1b1b 100%);box-shadow:0 22px 50px #000,inset 0 1px #888,inset 0 -7px 18px #000;padding:18px 24px 22px}
+.deck:before,.deck:after{content:"";position:absolute;top:0;bottom:0;width:13px;background:repeating-linear-gradient(0deg,#1b1b1b 0 4px,#555 5px,#101010 8px);border-inline:1px solid #555}
+.deck:before{left:0}.deck:after{right:0}
+.deck-title{text-align:center;font:700 22px Georgia,serif;letter-spacing:.35em;color:#8d8d8d;text-shadow:0 2px #000;margin:1px 0 16px}
+.face{border:1px solid #777;border-radius:9px;background:linear-gradient(135deg,#080808,#151515);box-shadow:inset 0 0 0 5px #090909,inset 0 0 25px #000;padding:18px 22px 14px;max-width:690px;margin:auto}
+.screen{height:116px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse,#1b1b1b,#030303 72%);border:1px solid #282828;box-shadow:inset 0 0 24px #000;position:relative;overflow:hidden}
+.screen:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,#fff 4px);opacity:.025;pointer-events:none}
+.screen .tiny{font:9px monospace;color:#777;letter-spacing:.24em}
+.screen strong{font:900 clamp(27px,4vw,44px) Georgia,serif;letter-spacing:.12em;color:#eee;text-shadow:0 0 12px #aaa;margin:3px 0}
+.screen .freq{font:700 15px monospace;letter-spacing:.4em;color:#aaa}
+.screen .state{font:9px monospace;letter-spacing:.2em;color:#888;margin-top:5px}
+.screen.on strong,.screen.on .freq{color:#fff;text-shadow:0 0 8px #fff,0 0 22px #aaa}
+.deck-controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-top:15px}
+.control-label{font:9px monospace;color:#888;letter-spacing:.16em}
+.power{width:58px;height:58px;border-radius:50%;border:2px solid #888;background:radial-gradient(circle at 35% 30%,#444,#080808 68%);color:#fff;font-size:23px;cursor:pointer;box-shadow:0 4px 0 #050505,0 0 0 4px #191919,inset 0 1px #aaa}
+.power:hover{filter:brightness(1.35)}
+.power:active{transform:translateY(2px);box-shadow:0 2px 0 #050505,0 0 0 4px #191919}
+.power[aria-pressed=true]{color:#fff;border-color:#eee;box-shadow:0 0 16px #aaa,0 0 0 4px #191919,inset 0 1px #fff}
+.mini-controls{display:flex;justify-content:flex-end;gap:8px}
+.mini-controls button,.social button{width:38px;height:38px;border-radius:5px;border:1px solid #555;background:linear-gradient(#292929,#090909);color:#eee;cursor:pointer;font-size:15px}
+.mini-controls button:hover,.social button:hover{border-color:#aaa;background:#333}
+.volume{display:flex;align-items:center;gap:9px;margin-top:16px;font:9px monospace;letter-spacing:.12em;color:#888}
+.volume input{width:100%;accent-color:#fff}
+.trackline{margin-top:12px;display:flex;justify-content:space-between;gap:10px;color:#777;font:9px monospace;letter-spacing:.08em}
+.social{display:flex;justify-content:center;gap:13px;margin-top:14px}
+.social a{width:43px;height:40px;display:grid;place-items:center;border:1px solid #555;border-radius:5px;background:linear-gradient(#292929,#090909);text-decoration:none;font-size:18px;color:#ddd}
+.social a:hover{border-color:#aaa;color:#fff}
+.note{text-align:center;color:#777;font-size:10px;letter-spacing:.12em;margin-top:20px}
+.note b{color:#ddd}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);padding:11px 16px;border:1px solid #666;background:#111;color:#fff;border-radius:8px;font-size:12px;box-shadow:0 8px 28px #000;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media(max-width:900px){.rig{grid-template-columns:145px minmax(300px,1fr) 145px;gap:12px}.speaker{height:310px}.driver.big{width:130px;height:130px}.driver.small{width:82px;height:82px}.deck{padding:15px 17px 18px}.face{padding:13px}.screen{height:105px}}
+@media(max-width:650px){.page{padding:16px 13px 22px}.topright{font-size:9px;gap:10px}.brand img{width:40px;height:40px}.stage{padding:36px 0 15px}.rig{grid-template-columns:1fr 1fr;gap:10px;align-items:end}.deck-wrap{grid-column:1/-1;grid-row:1;padding:0}.speaker{height:170px;grid-row:2}.speaker.right{grid-column:2}.speaker.left{grid-column:1}.driver.big{width:100px;height:100px;bottom:12px}.driver.small{width:65px;height:65px;top:45px}.speaker:before{font-size:14px}.deck{min-height:0;padding:12px 13px 15px}.deck-title{font-size:17px;margin-bottom:10px}.face{padding:10px}.screen{height:95px}.screen strong{font-size:32px}.deck-controls{margin-top:12px}.power{width:51px;height:51px}.mini-controls button{width:34px;height:34px}.note{line-height:1.7}.trackline{font-size:8px}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+<a class="brand" href="/" aria-label="Voltar ao site L9">
+<img src="/l9-logo.jpg?v=3" alt="L9">
+<span><strong>L9 PIRACICABA</strong><small>RADIO · THE RANKED RACE</small></span>
+</a>
+<div class="topright"><span>FM 09.9 | L9 RADIO</span><a href="/">← VOLTAR AO SITE</a></div>
+</header>
+<main class="stage">
+<div class="rig">
+<div class="speaker left" aria-hidden="true"><div class="driver small"></div><div class="driver big"></div><i class="port"></i><i class="port"></i></div>
+<section class="deck-wrap" aria-label="L9 Radio player">
+<div class="deck">
+<div class="deck-title">L9 RADIO</div>
+<div class="face">
+<div class="screen" id="screen">
+<div class="tiny">L9 PIRACICABA · FM</div>
+<strong id="displayTitle">RADIO</strong>
+<div class="freq" id="displayFreq">09.9</div>
+<div class="state" id="displayState">POWER OFF</div>
+</div>
+<div class="deck-controls">
+<div><div class="control-label">POWER / STANDBY</div><div class="control-label" id="trackName">NO TRACK LOADED</div></div>
+<button class="power" id="power" aria-label="Ligar rádio" aria-pressed="false">⏻</button>
+<div class="mini-controls"><button id="prev" aria-label="Faixa anterior">|◀</button><button id="next" aria-label="Próxima faixa">▶|</button></div>
+</div>
+<div class="volume"><span>VOL</span><input id="volume" type="range" min="0" max="1" step="0.01" value="0.75" aria-label="Volume"><span id="volumeValue">75%</span></div>
+<div class="trackline"><span id="playState">STANDBY</span><span id="trackCounter">00 / 00</span><span>STEREO</span></div>
+</div>
+<div class="social" aria-label="Redes L9"><a href="/" title="L9 site">L9</a><a href="https://www.instagram.com/" target="_blank" rel="noopener" title="Instagram">◎</a><a href="https://www.youtube.com/" target="_blank" rel="noopener" title="YouTube">▶</a></div>
+</div>
+</section>
+<div class="speaker right" aria-hidden="true"><div class="driver small"></div><div class="driver big"></div><i class="port"></i><i class="port"></i></div>
+</div>
+</main>
+<div class="note">TRANSMITINDO DE <b>PIRACICABA · SP</b> &nbsp;|&nbsp; L9 PIRACICABA RADIO SYSTEM</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<audio id="audio" preload="none"></audio>
+<script>
+/* Coloque os arquivos MP3 autorizados na pasta /music e adicione os nomes aqui. */
+const tracks = [
+  /* Exemplo: { title: "Faixa 01", src: "/music/faixa-01.mp3" } */
+];
+let current = 0;
+let powered = false;
+const audio = document.getElementById('audio');
+const power = document.getElementById('power');
+const screen = document.getElementById('screen');
+const toast = document.getElementById('toast');
+function notify(message){toast.textContent=message;toast.classList.add('show');window.clearTimeout(notify.timer);notify.timer=window.setTimeout(()=>toast.classList.remove('show'),3200);}
+function updateTrack(){
+ const track=tracks[current];
+ document.getElementById('trackName').textContent=track?track.title.toUpperCase():'NO TRACK LOADED';
+ document.getElementById('displayTitle').textContent=track?track.title.toUpperCase():'L9';
+ document.getElementById('trackCounter').textContent=tracks.length?String(current+1).padStart(2,'0')+' / '+String(tracks.length).padStart(2,'0'):'00 / 00';
+}
+function setPower(on){
+ powered=on;
+ power.setAttribute('aria-pressed',String(on));
+ power.setAttribute('aria-label',on?'Desligar rádio':'Ligar rádio');
+ screen.classList.toggle('on',on);
+ document.getElementById('displayState').textContent=on?'POWER ON':'POWER OFF';
+ document.getElementById('playState').textContent=on?'TRANSMISSION ON':'STANDBY';
+ if(!on){audio.pause();audio.currentTime=0;}
+}
+async function playCurrent(){
+ if(!tracks.length){notify('A rádio está pronta. Adicione arquivos MP3 autorizados na pasta /music para transmitir.');return;}
+ const track=tracks[current];
+ audio.src=track.src;
+ audio.volume=Number(document.getElementById('volume').value);
+ try{await audio.play();setPower(true);document.getElementById('playState').textContent='NOW PLAYING';updateTrack();}
+ catch(e){setPower(false);notify('Não foi possível reproduzir essa faixa. Confira o arquivo de áudio.');}
+}
+power.addEventListener('click',()=>{if(powered){setPower(false);}else{playCurrent();if(!tracks.length)setPower(true);}});
+document.getElementById('prev').addEventListener('click',()=>{if(!tracks.length){notify('Adicione faixas MP3 na pasta /music.');return;}current=(current-1+tracks.length)%tracks.length;updateTrack();if(powered)playCurrent();});
+document.getElementById('next').addEventListener('click',()=>{if(!tracks.length){notify('Adicione faixas MP3 na pasta /music.');return;}current=(current+1)%tracks.length;updateTrack();if(powered)playCurrent();});
+document.getElementById('volume').addEventListener('input',e=>{audio.volume=Number(e.target.value);document.getElementById('volumeValue').textContent=Math.round(Number(e.target.value)*100)+'%';});
+audio.addEventListener('ended',()=>{if(tracks.length){current=(current+1)%tracks.length;playCurrent();}});
+updateTrack();
+</script>
+</body>
+</html>
