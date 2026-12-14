@@ -52,6 +52,7 @@ body{margin:0;background:radial-gradient(ellipse at 50% -20%,#202744 0%,var(--bg
 .who small{color:var(--muted);font-size:11px}
 .tier{font-weight:750}
 .tier small{display:block;color:var(--muted);font-weight:400;font-size:11px}
+.goal-progress{color:#d9c18a!important;margin-top:4px;font-size:10px!important}
 .muted{color:var(--muted)}
 .wins{color:var(--cyan);font-variant-numeric:tabular-nums}
 .losses{color:var(--red);font-variant-numeric:tabular-nums}
@@ -210,7 +211,8 @@ function laneMarkup(lane){
 }
 function formatTier(player){
  if(!player.tier||player.tier==='UNRANKED')return '<div class="tier muted">Unranked<small>Sem classificação</small></div>';
- return `<div class="tier">${esc(player.tier)}<small>${esc(player.division||'')}</small><small class="lp">${Number(player.lp||0)} LP</small></div>`;
+ const goal=player.target_tier? (player.goal_reached?'META ALCANÇADA':`Meta: ${esc(player.target_tier)} ${esc(player.target_division||'')} · faltam ${Number(player.goal_remaining||0).toLocaleString('pt-BR')} PDL`):'';
+ return `<div class="tier">${esc(player.tier)}<small>${esc(player.division||'')}</small><small class="lp">${Number(player.lp||0)} LP</small>${goal?`<small class="goal-progress">${goal}</small>`:''}</div>`;
 }
 function championMarkup(champions){
  if(!Array.isArray(champions)||!champions.length)return '<span class="muted" style="font-size:11px">Sem dados ainda</span>';
